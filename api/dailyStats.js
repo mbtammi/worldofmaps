@@ -1,46 +1,25 @@
 // Serverless function: dailyStats
 // Returns aggregated stats for a given dayIndex.
-// Reads from Upstash Redis if configured (UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN) else uses volatile memory.
+// Reads from Redis if configured (api/_redisClient.js picks REST or a rediss:// socket) else uses volatile memory.
 // Response fields: plays, wins, firstTry, firstTryRate, avgGuesses, medianGuesses, histogram, avgDurationMs, datasetId, updatedAt.
 // Histogram keys are numeric guess counts (1..n). No user-level data returned.
 
-import { resolveRedisEnv } from './_redisEnv.js'
+import { getRedis } from './_redisClient.js'
 
 let memoryBuffer = [] // Should mirror submitResult's fallback; duplication acceptable for simplicity
-
-async function getRedis() {
-  const creds = resolveRedisEnv()
-  if (!creds) return null
-  const { url, token } = creds
-  return {
-    async hgetall(key) {
-      const r = await fetch(`${url}/hgetall/${key}`, { headers: { Authorization: `Bearer ${token}` } })
-      const json = await r.json()
-      return json // Upstash returns array [field, value, field, value]
-    }
-  }
-}
-
-function parseRedisArray(arr) {
-  if (!Array.isArray(arr)) return {}
-  const obj = {}
-  for (let i = 0; i < arr.length; i += 2) obj[arr[i]] = arr[i + 1]
-  return obj
-}
 
 export default async function handler(req, res) {
   try {
     const dayIndex = parseInt(req.query.dayIndex)
     if (Number.isNaN(dayIndex)) return res.status(400).json({ error: 'dayIndex required' })
 
-    const redis = await getRedis()
+    const redis = getRedis()
     if (redis) {
       const baseKey = `daily:${dayIndex}:stats`
-      const raw = await redis.hgetall(baseKey)
-      const data = parseRedisArray(raw)
+      const data = await redis.hgetall(baseKey)
       // Funnel counters written by api/event.js. Kept in a separate hash so the game's own
       // stats payload stays unchanged for older clients.
-      const events = parseRedisArray(await redis.hgetall(`daily:${dayIndex}:events`))
+      const events = await redis.hgetall(`daily:${dayIndex}:events`)
       const num = (v) => parseInt(v || '0', 10)
       const funnel = {
         starts: num(events.game_start),
@@ -64,6 +43,7 @@ export default async function handler(req, res) {
           funnel,
           completionRate: funnel.starts ? 0 : null,
           storage: 'redis',
+          transport: redis.transport,
         })
       }
       const plays = parseInt(data.plays || '0')
@@ -110,7 +90,8 @@ export default async function handler(req, res) {
         funnel,
         // starts -> plays is the completion rate; the gap is who gave up on the puzzle.
         completionRate: funnel.starts ? +((plays / funnel.starts) * 100).toFixed(1) : null,
-        storage: 'redis'
+        storage: 'redis',
+        transport: redis.transport,
       })
     }
 

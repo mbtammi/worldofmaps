@@ -1,36 +1,16 @@
 // Serverless function: submitResult
 // Purpose: Accept a single finished game result and aggregate minimal global stats.
 // Storage strategy:
-//   - If env vars UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN are present, writes to Upstash Redis (free tier friendly).
+//   - If any Redis credentials are configured, writes to Redis. api/_redisClient.js decides
+//     whether that is the REST API or a rediss:// socket; this handler does not care.
 //   - Otherwise uses an in-memory buffer (non-persistent; fine for local dev / preview deployments).
 // Data stored (per dayIndex hash): plays, wins, g_<n> counts, firstTry, durationTotal, datasetId, updatedAt.
 // Privacy: no user identifiers stored; purely aggregated counters.
 // NOTE: Keep payload minimal to avoid accidental PII accumulation.
 
-import { resolveRedisEnv } from './_redisEnv.js'
+import { getRedis } from './_redisClient.js'
 
 let memoryBuffer = [] // Fallback volatile store (reset on cold start)
-
-// Lazy Redis client creation to avoid bundling if not configured
-async function getRedis() {
-  const creds = resolveRedisEnv()
-  if (!creds) return null
-  const { url, token } = creds
-  return {
-    async zadd(key, score, member) {
-      await fetch(`${url}/zadd/${key}/${score}/${encodeURIComponent(member)}`, { headers: { Authorization: `Bearer ${token}` } })
-    },
-    async incr(key) {
-      await fetch(`${url}/incr/${key}`, { headers: { Authorization: `Bearer ${token}` } })
-    },
-    async hset(key, field, value) {
-      await fetch(`${url}/hset/${key}/${field}/${encodeURIComponent(value)}`, { headers: { Authorization: `Bearer ${token}` } })
-    },
-    async hincrby(key, field, increment) {
-      await fetch(`${url}/hincrby/${key}/${field}/${increment}`, { headers: { Authorization: `Bearer ${token}` } })
-    }
-  }
-}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -42,7 +22,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing required fields' })
     }
 
-    const redis = await getRedis()
+    const redis = getRedis()
     const ts = Date.now()
 
     // Normalize values

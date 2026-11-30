@@ -11,7 +11,7 @@
 // Event names are allow-listed. The endpoint is public and unauthenticated, so without a
 // fixed list any caller could write arbitrary fields into the hash.
 
-import { resolveRedisEnv } from './_redisEnv.js'
+import { getRedis } from './_redisClient.js'
 
 const EVENTS = [
   'game_start', // daily game finished loading and is playable
@@ -27,19 +27,6 @@ const EVENTS = [
 
 let memoryTally = {} // volatile fallback, reset on cold start
 
-async function getRedis() {
-  const creds = resolveRedisEnv()
-  if (!creds) return null
-  const { url, token } = creds
-  return {
-    async hincrby(key, field, increment) {
-      await fetch(`${url}/hincrby/${key}/${field}/${increment}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-    },
-  }
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
   try {
@@ -51,7 +38,7 @@ export default async function handler(req, res) {
     const day = parseInt(dayIndex, 10)
     if (!Number.isFinite(day)) return res.status(400).json({ error: 'dayIndex required' })
 
-    const redis = await getRedis()
+    const redis = getRedis()
     if (redis) {
       await redis.hincrby(`daily:${day}:events`, name, 1)
     } else {
