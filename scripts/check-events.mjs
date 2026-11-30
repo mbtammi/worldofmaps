@@ -1,8 +1,21 @@
 // The event endpoint is public and unauthenticated, so it must reject anything it did not
 // expect — an arbitrary `name` would otherwise write arbitrary fields into the Redis hash.
 import assert from 'node:assert'
-import handler from '../api/event.js'
-import { EVENTS } from '../api/event.js'
+
+// Vercel injects the project's environment variables into the build, so this gate would
+// otherwise reach the real store: it would write fake counters into live data, and the open
+// socket would keep the process alive and hang the build forever. Cleared before the handler
+// is imported, which is why that import is dynamic.
+for (const key of [
+  'REDIS_URL', 'KV_URL', 'REDIS_TLS_URL',
+  'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN',
+  'KV_REST_API_URL', 'KV_REST_API_TOKEN',
+  'REDIS_REST_URL', 'REDIS_REST_TOKEN',
+]) {
+  delete process.env[key]
+}
+
+const { default: handler, EVENTS } = await import('../api/event.js')
 
 function call(body, method = 'POST') {
   return new Promise((resolve) => {

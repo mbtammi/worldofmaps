@@ -55,7 +55,13 @@ async function connect(url) {
     }
     connection = null
   }
-  const client = createClient({ url, socket: { connectTimeout: 5000 } })
+  // Give up rather than retry forever. node-redis's default strategy reconnects without
+  // limit, which in a serverless function means a request hangs until the platform kills it
+  // instead of falling through to the error path.
+  const client = createClient({
+    url,
+    socket: { connectTimeout: 5000, reconnectStrategy: (retries) => (retries > 2 ? false : 100) },
+  })
   // An 'error' with no listener takes down the process, so this has to exist even though
   // the reconnect it reports is handled inside node-redis.
   client.on('error', (err) => console.error('redis socket error', err.message))
