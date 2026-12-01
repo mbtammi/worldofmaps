@@ -4,9 +4,10 @@ import { SITE_URL } from '../seo/routeMeta'
 import GlobeView from './GlobeView'
 import { getTodaysDataset, createGameState, processGuess, finalizeGame, guessBudgetFor } from '../data/gameManager'
 import { hasPlayedToday, markTodayAsPlayed, getDatasetByDate, getDatasetIdForDate, getDateStringForDaysAgo, getTimeUntilReset } from '../data/dailyChallenge'
-import { getLeaderboardData, getCalculatedStats } from '../data/gameStats'
+import { getLeaderboardData, getCalculatedStats, bucketForGuessCount } from '../data/gameStats'
 import StatsModal from './StatsModal'
 import { submitGlobalResult, fetchDailyGlobalStats } from '../data/globalStatsClient'
+import { GLOBAL_MIN_PLAYS } from '../data/globalComparison'
 import { initializeTheme, getNextTheme, applyTheme, getCurrentTheme, getAllThemes } from '../data/themeManager'
 import { generateShareText, copyTextToClipboard, tryWebShare, captureGlobeImage, createPolaroidImage, createStoryShareImage } from '../data/shareUtils'
 import FeatureRequestsModal from './FeatureRequestsModal'
@@ -21,10 +22,6 @@ import './DailyGame.css'
 
 // Lazy load ShareSheet to improve initial page load performance
 const ShareSheet = lazy(() => import('./ShareSheet'))
-
-// Below this many recorded plays the count reads as "nobody is here" rather than social
-// proof, so it stays hidden.
-const MIN_PLAYS_TO_SHOW = 20
 
 // Helper used by the archive banner: "2026-05-27" → "May 27, 2026".
 const ARCHIVE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -69,6 +66,9 @@ function DailyGame() {
   // Global play count for today, shown as social proof. Suppressed below a threshold so a
   // freshly-rolled day doesn't advertise "4 players".
   const [playsToday, setPlaysToday] = useState(null)
+  // The whole /api/dailyStats payload for the day currently on screen, which the stats
+  // modal needs beyond the average. Only ever set from a fetch for *this* day.
+  const [globalStats, setGlobalStats] = useState(null)
   const [drawerCollapsed, setDrawerCollapsed] = useState(false)
   const drawerTouch = useRef({ startY: 0, lastY: 0, dragging: false })
   const [showHandlePulse, setShowHandlePulse] = useState(true)
@@ -391,6 +391,7 @@ function DailyGame() {
                 }
               }
               if (data && typeof data.plays === 'number') setPlaysToday(data.plays)
+              if (data) setGlobalStats(data)
             })
           }
         } catch(e) { /* ignore */ }
@@ -479,6 +480,7 @@ function DailyGame() {
                 }
               }
               if (data && typeof data.plays === 'number') setPlaysToday(data.plays)
+              if (data) setGlobalStats(data)
             })
           }, 800)
         }
@@ -992,7 +994,7 @@ function DailyGame() {
           <span>Global Avg</span>
           <span>{globalAvg !== null ? globalAvg.toFixed(1) : '—'}</span>
         </div>
-        {playsToday >= MIN_PLAYS_TO_SHOW && (
+        {playsToday >= GLOBAL_MIN_PLAYS && (
           <div className="stat-item">
             <span>Played today</span>
             <span>{playsToday.toLocaleString()}</span>
@@ -1213,9 +1215,16 @@ function DailyGame() {
       onClose={() => setStatsModalOpen(false)}
       currentGuessBucket={
         gameState?.isComplete && gameState.isWon
-          ? (gameState.guesses.length > 6 ? '6+' : String(gameState.guesses.length))
+          ? bucketForGuessCount(gameState.guesses.length)
           : null
       }
+      globalStats={globalStats}
+      yourResult={
+        gameState?.isComplete
+          ? { guessCount: gameState.guesses.length, isWon: gameState.isWon }
+          : null
+      }
+      periodLabel={isPastDay ? 'That day' : 'Today'}
       onShare={
         gameState?.isComplete
           ? () => { setStatsModalOpen(false); handleShare() }

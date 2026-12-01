@@ -3,6 +3,14 @@
 
 const STATS_KEY = 'worldofthemaps_stats'
 
+// The guess histogram is bucketed 1..5 plus '6+', and both the bucket list and the >= 6
+// threshold used to be written out at every read and write site. One copy had already
+// drifted to `> 6`, which silently highlighted a bucket that does not exist. Everything
+// that names a bucket goes through these.
+export const GUESS_BUCKETS = ['1', '2', '3', '4', '5', '6+']
+export const bucketForGuessCount = (n) => (n >= 6 ? '6+' : String(n))
+const emptyGuessBuckets = () => Object.fromEntries(GUESS_BUCKETS.map((b) => [b, 0]))
+
 // Default stats structure
 const defaultStats = {
   totalGames: 0,
@@ -15,14 +23,7 @@ const defaultStats = {
   fastestMs: null,
   hintsUsedTotal: 0,
   gamesWithHints: 0,
-  gamesWonByGuesses: {
-    1: 0, // Games won on first guess
-    2: 0, // Games won on second guess
-    3: 0, // etc.
-    4: 0,
-    5: 0,
-    '6+': 0 // Games won after 6+ guesses
-  },
+  gamesWonByGuesses: emptyGuessBuckets(),
   lastPlayedDate: null,
   playedToday: false,
   datasetStats: {}, // Track stats per dataset type (e.g., population)
@@ -99,7 +100,7 @@ export const updateStatsAfterGame = (gameResult, { isDaily = true } = {}) => {
       if (guessCount === 1) stats.firstTryWins += 1
 
       // Track wins by guess count
-      const guessKey = guessCount >= 6 ? '6+' : guessCount.toString()
+      const guessKey = bucketForGuessCount(guessCount)
       stats.gamesWonByGuesses[guessKey] += 1
     } else {
       // Any daily loss resets the streak
@@ -117,7 +118,7 @@ export const updateStatsAfterGame = (gameResult, { isDaily = true } = {}) => {
       played: 0,
       won: 0,
       totalGuesses: 0,
-      guessHistogram: {1:0,2:0,3:0,4:0,5:0,'6+':0},
+      guessHistogram: emptyGuessBuckets(),
       firstTryWins: 0,
       totalTimeMs: 0,
       fastestMs: null,
@@ -139,7 +140,7 @@ export const updateStatsAfterGame = (gameResult, { isDaily = true } = {}) => {
   }
   if (isWon) {
     datasetStat.won += 1
-    const gKey = guessCount >= 6 ? '6+' : guessCount.toString()
+    const gKey = bucketForGuessCount(guessCount)
     datasetStat.guessHistogram[gKey] += 1
     if (guessCount === 1) datasetStat.firstTryWins += 1
   }
@@ -152,7 +153,7 @@ export const updateStatsAfterGame = (gameResult, { isDaily = true } = {}) => {
         played: 0,
         won: 0,
         totalGuesses: 0,
-        guessHistogram: {1:0,2:0,3:0,4:0,5:0,'6+':0},
+        guessHistogram: emptyGuessBuckets(),
         firstTryWins: 0,
         totalTimeMs: 0,
         fastestMs: null,
@@ -173,7 +174,7 @@ export const updateStatsAfterGame = (gameResult, { isDaily = true } = {}) => {
     }
     if (isWon) {
       dsIdStat.won += 1
-      const gKey = guessCount >= 6 ? '6+' : guessCount.toString()
+      const gKey = bucketForGuessCount(guessCount)
       dsIdStat.guessHistogram[gKey] += 1
       if (guessCount === 1) dsIdStat.firstTryWins += 1
     }

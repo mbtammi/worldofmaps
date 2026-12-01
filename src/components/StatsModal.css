@@ -146,6 +146,86 @@
   margin: 0 0 1rem;
 }
 
+.stats-global {
+  padding-top: 0.9rem;
+  margin-bottom: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.stats-global-headline {
+  margin: 0 0 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--textSecondary, #cbd5e0);
+}
+.stats-global-headline strong {
+  color: #ffca1a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Room above the tallest bar for its percent label, which is lifted out of flow so it
+   rides each bar instead of pinning all six to one line. */
+.stats-global-chart { margin-top: 1.1rem; }
+.stats-global-columns {
+  display: flex;
+  gap: 6px;
+  height: 72px;
+}
+.stats-global-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+/* A percentage bar height needs a parent with a definite height to resolve against. */
+.stats-global-track {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+}
+.stats-global-pct {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  padding-bottom: 2px;
+  font-size: 0.62rem;
+  text-align: center;
+  color: var(--textSecondary, #94a3b8);
+  font-variant-numeric: tabular-nums;
+}
+.stats-global-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: rgba(148, 163, 184, 0.45);
+}
+.stats-global-bar-you { background: linear-gradient(180deg, #ffca1a, #ff7a18); }
+
+.stats-global-axis {
+  display: flex;
+  gap: 6px;
+  margin-top: 0.35rem;
+}
+.stats-global-tick {
+  flex: 1;
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--textSecondary, #cbd5e0);
+  font-variant-numeric: tabular-nums;
+}
+.stats-global-tick-you { color: #ffca1a; font-weight: 700; }
+
+.stats-global-cells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
 .stats-modal-footer {
   display: flex;
   align-items: center;
