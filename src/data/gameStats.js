@@ -11,8 +11,12 @@ export const GUESS_BUCKETS = ['1', '2', '3', '4', '5', '6+']
 export const bucketForGuessCount = (n) => (n >= 6 ? '6+' : String(n))
 const emptyGuessBuckets = () => Object.fromEntries(GUESS_BUCKETS.map((b) => [b, 0]))
 
-// Default stats structure
-const defaultStats = {
+// Built fresh on every call. As a single shared object its nested members (the guess
+// histogram and the two per-dataset maps) were handed out by reference: getStats spreads
+// one level deep, so every caller that did not already have stored stats received the *same*
+// gamesWonByGuesses object and wrote its wins straight into the module default. One player
+// finishing a game put a phantom win in the next fresh reader's histogram.
+const createDefaultStats = () => ({
   totalGames: 0,
   totalWins: 0,
   totalGuesses: 0,
@@ -28,7 +32,7 @@ const defaultStats = {
   playedToday: false,
   datasetStats: {}, // Track stats per dataset type (e.g., population)
   datasetIdStats: {} // Track stats per specific dataset id (e.g., population-density-2022)
-}
+})
 
 // Get current stats from localStorage
 export const getStats = () => {
@@ -37,12 +41,12 @@ export const getStats = () => {
     if (stored) {
       const stats = JSON.parse(stored)
       // Merge with defaults to handle new properties
-      return { ...defaultStats, ...stats }
+      return { ...createDefaultStats(), ...stats }
     }
   } catch (error) {
     console.error('Error loading stats:', error)
   }
-  return { ...defaultStats }
+  return createDefaultStats()
 }
 
 // Save stats to localStorage
