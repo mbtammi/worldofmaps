@@ -4,6 +4,7 @@
 import { getAllAvailableDatasets } from './dataSources.js'
 import { fetchDataset } from './dataFetcher.js'
 import { VALID_DATASET_IDS } from './validDatasets.js'
+import { PINNED_DAYS } from './pinnedDays.js'
 import { devLog, warnLog, errorLog } from '../utils/logger.js'
 
 // Mock localStorage for Node.js environments
@@ -127,6 +128,12 @@ function getDatasetForDay(dayIndex) {
     warnLog('No suitable datasets found, using fallback')
     return CHALLENGE_CONFIG.FALLBACK_DATASETS[dayIndex % CHALLENGE_CONFIG.FALLBACK_DATASETS.length]
   }
+
+  // A day players have already seen answers with what they saw, not with whatever the
+  // current pool shuffles to. Checked against the live pool so a pinned dataset that later
+  // fails the quality gate falls through to the normal rotation instead of 404ing.
+  const pinned = PINNED_DAYS[dayIndex]
+  if (pinned && suitableDatasets.some((d) => d.id === pinned)) return pinned
 
   // Helper to get the dataset for a given day index (original logic)
   function _getDatasetForDayIndex(idx) {

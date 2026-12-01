@@ -253,7 +253,7 @@ export const WORLD_BANK_INDICATORS = {
   'literacy-rate': 'SE.ADT.LITR.ZS', 
   'unemployment-rate': 'SL.UEM.TOTL.ZS',
   'forest-coverage': 'AG.LND.FRST.ZS',
-  'urban-population': 'SP.URB.TOTL.IN.ZS',
+  'urban-population': 'SP.URB.TOTL',
 
   // DEMOGRAPHIC & POPULATION INDICATORS (8 new)
   'birth-rate': 'SP.DYN.CBRT.IN',              // Birth rate, crude (per 1,000 people)
@@ -270,8 +270,8 @@ export const WORLD_BANK_INDICATORS = {
   'gdp-growth': 'NY.GDP.MKTP.KD.ZG',           // GDP growth (annual %)
   'gdp-total': 'NY.GDP.MKTP.CD',               // GDP (current US$)
   'gni-per-capita': 'NY.GNP.PCAP.CD',          // GNI per capita (current US$)
-  'exports-goods-services': 'NE.EXP.GNFS.ZS',  // Exports of goods and services (% of GDP)
-  'imports-goods-services': 'NE.IMP.GNFS.ZS',  // Imports of goods and services (% of GDP)
+  'exports-goods-services': 'NE.EXP.GNFS.CD',  // Exports of goods and services (% of GDP)
+  'imports-goods-services': 'NE.IMP.GNFS.CD',  // Imports of goods and services (% of GDP)
   'foreign-investment': 'BX.KLT.DINV.WD.GD.ZS', // Foreign direct investment, net inflows (% of GDP)
   'government-expenditure': 'GC.XPN.TOTL.GD.ZS', // General government final consumption expenditure (% of GDP)
   'tax-revenue': 'GC.TAX.TOTL.GD.ZS',          // Tax revenue (% of GDP)

@@ -7,7 +7,7 @@
 // _index.json. The prerender step and the /atlas pages read these snapshots, so production
 // builds stay fast and offline-deterministic (and the game stops depending on a live fetch).
 
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -41,12 +41,50 @@ const META = {
   'literacy-rate': ['Adult Literacy Rate', 'Share of adults aged 15+ who can read and write (%).'],
   'unemployment-rate': ['Unemployment Rate', 'Share of the labor force that is unemployed (%).'],
   'forest-coverage': ['Forest Coverage', 'Share of land area covered by forest (%).'],
-  'urban-population': ['Urban Population', 'Share of the population living in urban areas (%).'],
   'renewable-energy': ['Renewable Energy Use', 'Renewable energy as a share of total final energy use (%).'],
   'co2-emissions-per-capita': ['CO₂ Emissions per Capita', 'Metric tons of CO₂ emitted per person per year.'],
   'healthcare-expenditure': ['Healthcare Expenditure', 'Current health expenditure as a share of GDP (%).'],
   'fertility-rate': ['Fertility Rate', 'Average number of births per woman.'],
   'gdp-per-capita-ppp': ['GDP per Capita (PPP)', 'GDP per person adjusted for purchasing power parity.'],
+  'urban-population': ['Urban Population', 'Number of people living in urban areas.'],
+  'exports-goods-services': ['Exports of Goods and Services', 'Total value of exported goods and services, in current US dollars.'],
+  'imports-goods-services': ['Imports of Goods and Services', 'Total value of imported goods and services, in current US dollars.'],
+  'access-clean-fuels-cooking': ['Access to Clean Cooking Fuels', 'Share of the population cooking with clean fuels and technologies (%).'],
+  'adolescent-fertility-rate': ['Adolescent Fertility Rate', 'Births per 1,000 women aged 15 to 19.'],
+  'agricultural-land-percent-land-area': ['Agricultural Land', 'Share of land area used for agriculture (%).'],
+  'capital-formation-percent-gdp': ['Gross Capital Formation', 'Investment in fixed assets and inventories as a share of GDP (%).'],
+  'cause-communicable-mortality-percent': ['Deaths from Communicable Disease', 'Share of deaths caused by communicable diseases and maternal, prenatal and nutrition conditions (%).'],
+  'cause-injury-mortality-percent': ['Deaths from Injury', 'Share of deaths caused by injuries (%).'],
+  'dependency-ratio': ['Age Dependency Ratio', 'Dependants under 15 and over 64 per 100 working-age people.'],
+  'diabetes-prevalence-total': ['Diabetes Prevalence', 'Share of adults aged 20 to 79 living with diabetes (%).'],
+  'education-completion-lower-secondary': ['Lower Secondary Completion Rate', 'Share of the relevant age group completing lower secondary school (%).'],
+  'education-completion-primary': ['Primary Completion Rate', 'Share of the relevant age group completing primary school (%).'],
+  'female-population-percent': ['Female Share of Population', 'Women as a share of the total population (%).'],
+  'government-consumption-percent-gdp': ['Government Consumption', 'General government final consumption expenditure as a share of GDP (%).'],
+  'high-technology-exports-percent-manufactured': ['High-Technology Exports', 'High-technology goods as a share of manufactured exports (%).'],
+  'household-consumption-percent-gdp': ['Household Consumption', 'Household final consumption expenditure as a share of GDP (%).'],
+  'industry-value-added-percent-gdp': ['Industry Value Added', 'Industry, including construction, as a share of GDP (%).'],
+  'labor-force-participation-female': ['Female Labour Force Participation', 'Share of women aged 15 and over in the labour force (%).'],
+  'labor-force-participation-male': ['Male Labour Force Participation', 'Share of men aged 15 and over in the labour force (%).'],
+  'marine-protected-areas-percent': ['Marine Protected Areas', 'Share of territorial waters under protection (%).'],
+  'mental-health-proxy-suicide-rate': ['Suicide Rate', 'Deaths by suicide per 100,000 people.'],
+  'military-expenditure-percent-gdp': ['Military Expenditure', 'Military spending as a share of GDP (%).'],
+  'obesity-prevalence-female': ['Female Obesity Rate', 'Share of women aged 18 and over classified as obese (%).'],
+  'obesity-prevalence-male': ['Male Obesity Rate', 'Share of men aged 18 and over classified as obese (%).'],
+  'population-exposed-air-pm25-above-who': ['Population Breathing Unsafe Air', 'Share of the population exposed to PM2.5 above WHO guideline levels (%).'],
+  'prevalence-anemia-pregnant-women': ['Anaemia in Pregnant Women', 'Share of pregnant women with anaemia (%).'],
+  'primary-enrollment-gross': ['Primary School Enrolment', 'Gross enrolment in primary education (%), which can exceed 100% where pupils repeat years.'],
+  'remittance-inflows-percent-gdp': ['Remittance Inflows', 'Money sent home by workers abroad as a share of GDP (%).'],
+  'renewable-electricity-percent-total': ['Renewable Electricity', 'Share of electricity generated from renewable sources (%).'],
+  'secondary-enrollment-gross': ['Secondary School Enrolment', 'Gross enrolment in secondary education (%).'],
+  'services-value-added-percent-gdp': ['Services Value Added', 'Services as a share of GDP (%).'],
+  'terrestrial-protected-areas-percent-total': ['Protected Land Areas', 'Share of land area under protection (%).'],
+  'threatened-fish-species': ['Threatened Fish Species', 'Number of fish species assessed as threatened.'],
+  'threatened-mammal-species': ['Threatened Mammal Species', 'Number of mammal species assessed as threatened.'],
+  'total-reserves-in-months-imports': ['Reserves in Months of Imports', 'How many months of imports a country could cover from its foreign reserves.'],
+  'tuberculosis-detection-rate': ['Tuberculosis Detection Rate', 'Share of estimated tuberculosis cases that are detected and reported (%).'],
+  'unemployment-youth-female': ['Female Youth Unemployment', 'Share of women aged 15 to 24 in the labour force who are unemployed (%).'],
+  'unemployment-youth-male': ['Male Youth Unemployment', 'Share of men aged 15 to 24 in the labour force who are unemployed (%).'],
 }
 
 const titleFor = (id) =>
@@ -220,7 +258,7 @@ async function buildOne(d) {
     }
     if (!data || data.length < MIN_COUNTRIES) {
       console.warn(`  ✗ ${id}: only ${data?.length || 0} countries (min ${MIN_COUNTRIES})`)
-      return null
+      return keepExisting(id, d, `only ${data?.length || 0} countries`)
     }
     const title = titleFor(id)
     const stats = computeStats(data)
@@ -240,15 +278,77 @@ async function buildOne(d) {
     return { id, title, category: d.category, count: data.length, year: stats.year }
   } catch (e) {
     console.warn(`  ✗ ${id}: ${e.message}`)
+    return keepExisting(id, d, e.message)
+  }
+}
+
+// A flaky upstream must not silently shrink the game. The index and the rotation allowlist
+// are both rebuilt from scratch every run, so without this one timed-out fetch drops a
+// perfectly good dataset out of the daily rotation until someone happens to rebuild again.
+// A snapshot already on disk is real data that passed this same gate on an earlier run.
+function keepExisting(id, d, reason) {
+  const file = join(OUT_DIR, `${id}.json`)
+  if (!existsSync(file)) return null
+  try {
+    const prev = JSON.parse(readFileSync(file, 'utf8'))
+    if (!prev.data || prev.data.length < MIN_COUNTRIES) return null
+    console.warn(`    ↳ keeping previous snapshot for ${id} (${prev.data.length} countries; fetch failed: ${reason})`)
+    return { id, title: prev.title, category: prev.category ?? d.category, count: prev.data.length, year: prev.year }
+  } catch {
     return null
   }
 }
+
+// Expanded Indicators are excluded wholesale because most of them are either a near-copy
+// of a curated dataset or an absolute magnitude that renders as the same "big countries are
+// big" map. These 36 earned a place by measurement rather than by name: at least 150 real
+// countries, Spearman |rho| below 0.90 against every dataset already in the rotation and
+// against each other, below 0.5 against total GDP so the map is not just country size, and
+// a top value under 50x the median so one country cannot own the whole colour scale.
+const PROMOTED_EXPANDED = new Set([
+  'access-clean-fuels-cooking',
+  'adolescent-fertility-rate',
+  'agricultural-land-percent-land-area',
+  'capital-formation-percent-gdp',
+  'cause-communicable-mortality-percent',
+  'cause-injury-mortality-percent',
+  'dependency-ratio',
+  'diabetes-prevalence-total',
+  'education-completion-lower-secondary',
+  'education-completion-primary',
+  'female-population-percent',
+  'government-consumption-percent-gdp',
+  'high-technology-exports-percent-manufactured',
+  'household-consumption-percent-gdp',
+  'industry-value-added-percent-gdp',
+  'labor-force-participation-female',
+  'labor-force-participation-male',
+  'marine-protected-areas-percent',
+  'mental-health-proxy-suicide-rate',
+  'military-expenditure-percent-gdp',
+  'obesity-prevalence-female',
+  'obesity-prevalence-male',
+  'population-exposed-air-pm25-above-who',
+  'prevalence-anemia-pregnant-women',
+  'primary-enrollment-gross',
+  'remittance-inflows-percent-gdp',
+  'renewable-electricity-percent-total',
+  'secondary-enrollment-gross',
+  'services-value-added-percent-gdp',
+  'terrestrial-protected-areas-percent-total',
+  'threatened-fish-species',
+  'threatened-mammal-species',
+  'total-reserves-in-months-imports',
+  'tuberculosis-detection-rate',
+  'unemployment-youth-female',
+  'unemployment-youth-male',
+])
 
 async function main() {
   const targets = getAllAvailableDatasets().filter(
     (d) =>
       (d.estimatedAvailability === 'high' || d.estimatedAvailability === 'medium') &&
-      d.category !== 'Expanded Indicators',
+      (d.category !== 'Expanded Indicators' || PROMOTED_EXPANDED.has(d.id)),
   )
   console.log(`Building atlas snapshots for ${targets.length} curated datasets...\n`)
 

@@ -74,18 +74,12 @@ if (failures.length) {
 }
 console.log(`fun facts OK (${claims} leader and lowest claims checked against the data)`)
 
-// Three dataset pairs carry byte-identical stats, which means one of each pair is built
-// from the wrong World Bank indicator: exports-goods-services with exports-percent-gdp,
-// imports-goods-services with imports-percent-gdp, and urban-population with
-// urban-population-percent. Their twin pages now render the same number with and without a
-// percent sign. Fixing it needs a network refresh of the snapshots (npm run atlas:data) and
-// a corrected indicator in scripts/build-atlas-data.js, so the known pairs are recorded
-// here rather than failing the build. A NEW collision does fail, so this cannot spread.
-const KNOWN_DUPLICATE_STATS = new Set([
-  'exports-goods-services|exports-percent-gdp',
-  'imports-goods-services|imports-percent-gdp',
-  'urban-population|urban-population-percent',
-])
+// Two datasets with byte-identical stats mean one of them is built from the wrong World
+// Bank indicator, and their twin pages render the same number under different titles. Three
+// pairs used to be exempted here because both halves pointed at the same indicator code;
+// they now read the absolute series against the percent one, so the exemption is empty and
+// any collision at all fails the build.
+const KNOWN_DUPLICATE_STATS = new Set([])
 
 const byStats = new Map()
 for (const file of readdirSync('public/data/atlas')) {

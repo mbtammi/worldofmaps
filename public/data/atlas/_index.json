@@ -1,9 +1,37 @@
 [
   {
+    "id": "access-clean-fuels-cooking",
+    "title": "Access to Clean Cooking Fuels",
+    "category": "Expanded Indicators",
+    "count": 192,
+    "year": 2024
+  },
+  {
+    "id": "adolescent-fertility-rate",
+    "title": "Adolescent Fertility Rate",
+    "category": "Expanded Indicators",
+    "count": 217,
+    "year": 2024
+  },
+  {
     "id": "literacy-rate",
     "title": "Adult Literacy Rate",
     "category": "Demographics & Society",
     "count": 86,
+    "year": 2024
+  },
+  {
+    "id": "dependency-ratio",
+    "title": "Age Dependency Ratio",
+    "category": "Expanded Indicators",
+    "count": 217,
+    "year": 2025
+  },
+  {
+    "id": "agricultural-land-percent-land-area",
+    "title": "Agricultural Land",
+    "category": "Expanded Indicators",
+    "count": 210,
     "year": 2024
   },
   {
@@ -26,6 +54,13 @@
     "category": "Culture & Lifestyle",
     "count": 187,
     "year": 2020
+  },
+  {
+    "id": "prevalence-anemia-pregnant-women",
+    "title": "Anaemia in Pregnant Women",
+    "category": "Expanded Indicators",
+    "count": 192,
+    "year": 2023
   },
   {
     "id": "birth-rate",
@@ -70,10 +105,31 @@
     "year": 2024
   },
   {
+    "id": "cause-communicable-mortality-percent",
+    "title": "Deaths from Communicable Disease",
+    "category": "Expanded Indicators",
+    "count": 185,
+    "year": 2021
+  },
+  {
+    "id": "cause-injury-mortality-percent",
+    "title": "Deaths from Injury",
+    "category": "Expanded Indicators",
+    "count": 185,
+    "year": 2021
+  },
+  {
     "id": "democracy-index",
     "title": "Democracy Index",
     "category": "Wellbeing & Governance",
     "count": 166,
+    "year": 2024
+  },
+  {
+    "id": "diabetes-prevalence-total",
+    "title": "Diabetes Prevalence",
+    "category": "Expanded Indicators",
+    "count": 209,
     "year": 2024
   },
   {
@@ -106,10 +162,10 @@
   },
   {
     "id": "exports-goods-services",
-    "title": "Exports Goods Services",
+    "title": "Exports of Goods and Services",
     "category": "Economy & Development",
     "count": 182,
-    "year": 2024
+    "year": 2025
   },
   {
     "id": "exports-percent-gdp",
@@ -129,6 +185,34 @@
     "id": "female-labor-force-participation",
     "title": "Female Labor Force Participation",
     "category": "Gender & Equality",
+    "count": 187,
+    "year": 2025
+  },
+  {
+    "id": "labor-force-participation-female",
+    "title": "Female Labour Force Participation",
+    "category": "Expanded Indicators",
+    "count": 187,
+    "year": 2025
+  },
+  {
+    "id": "obesity-prevalence-female",
+    "title": "Female Obesity Rate",
+    "category": "Expanded Indicators",
+    "count": 196,
+    "year": 2024
+  },
+  {
+    "id": "female-population-percent",
+    "title": "Female Share of Population",
+    "category": "Expanded Indicators",
+    "count": 217,
+    "year": 2025
+  },
+  {
+    "id": "unemployment-youth-female",
+    "title": "Female Youth Unemployment",
+    "category": "Expanded Indicators",
     "count": 187,
     "year": 2025
   },
@@ -175,6 +259,13 @@
     "year": 2023
   },
   {
+    "id": "fossil-fuel-consumption",
+    "title": "Fossil Fuel Consumption",
+    "category": "Environment & Climate",
+    "count": 149,
+    "year": 2024
+  },
+  {
     "id": "gdp-growth",
     "title": "Gdp Growth",
     "category": "Economy & Development",
@@ -210,11 +301,25 @@
     "year": 2024
   },
   {
+    "id": "government-consumption-percent-gdp",
+    "title": "Government Consumption",
+    "category": "Expanded Indicators",
+    "count": 176,
+    "year": 2025
+  },
+  {
     "id": "government-expenditure",
     "title": "Government Expenditure",
     "category": "Economy & Development",
     "count": 127,
     "year": 2024
+  },
+  {
+    "id": "capital-formation-percent-gdp",
+    "title": "Gross Capital Formation",
+    "category": "Expanded Indicators",
+    "count": 175,
+    "year": 2025
   },
   {
     "id": "gross-savings",
@@ -245,11 +350,25 @@
     "year": 2024
   },
   {
+    "id": "high-technology-exports-percent-manufactured",
+    "title": "High-Technology Exports",
+    "category": "Expanded Indicators",
+    "count": 167,
+    "year": 2024
+  },
+  {
     "id": "hospital-beds",
     "title": "Hospital Beds",
     "category": "Health & Wellbeing",
     "count": 127,
     "year": 2023
+  },
+  {
+    "id": "household-consumption-percent-gdp",
+    "title": "Household Consumption",
+    "category": "Expanded Indicators",
+    "count": 178,
+    "year": 2025
   },
   {
     "id": "immunization-dpt",
@@ -267,10 +386,10 @@
   },
   {
     "id": "imports-goods-services",
-    "title": "Imports Goods Services",
+    "title": "Imports of Goods and Services",
     "category": "Economy & Development",
     "count": 182,
-    "year": 2024
+    "year": 2025
   },
   {
     "id": "imports-percent-gdp",
@@ -278,6 +397,13 @@
     "category": "International Trade",
     "count": 182,
     "year": 2024
+  },
+  {
+    "id": "industry-value-added-percent-gdp",
+    "title": "Industry Value Added",
+    "category": "Expanded Indicators",
+    "count": 200,
+    "year": 2025
   },
   {
     "id": "infant-mortality",
@@ -336,9 +462,37 @@
     "year": 2022
   },
   {
+    "id": "education-completion-lower-secondary",
+    "title": "Lower Secondary Completion Rate",
+    "category": "Expanded Indicators",
+    "count": 163,
+    "year": 2025
+  },
+  {
     "id": "male-labor-force-participation",
     "title": "Male Labor Force Participation",
     "category": "Gender & Equality",
+    "count": 187,
+    "year": 2025
+  },
+  {
+    "id": "labor-force-participation-male",
+    "title": "Male Labour Force Participation",
+    "category": "Expanded Indicators",
+    "count": 187,
+    "year": 2025
+  },
+  {
+    "id": "obesity-prevalence-male",
+    "title": "Male Obesity Rate",
+    "category": "Expanded Indicators",
+    "count": 196,
+    "year": 2024
+  },
+  {
+    "id": "unemployment-youth-male",
+    "title": "Male Youth Unemployment",
+    "category": "Expanded Indicators",
     "count": 187,
     "year": 2025
   },
@@ -348,6 +502,13 @@
     "category": "Economy & Development",
     "count": 192,
     "year": 2024
+  },
+  {
+    "id": "marine-protected-areas-percent",
+    "title": "Marine Protected Areas",
+    "category": "Expanded Indicators",
+    "count": 174,
+    "year": 2025
   },
   {
     "id": "maternal-mortality",
@@ -362,6 +523,13 @@
     "category": "International Trade",
     "count": 204,
     "year": 2024
+  },
+  {
+    "id": "military-expenditure-percent-gdp",
+    "title": "Military Expenditure",
+    "category": "Expanded Indicators",
+    "count": 156,
+    "year": 2025
   },
   {
     "id": "mobile-subscriptions",
@@ -413,6 +581,13 @@
     "year": 2024
   },
   {
+    "id": "population-exposed-air-pm25-above-who",
+    "title": "Population Breathing Unsafe Air",
+    "category": "Expanded Indicators",
+    "count": 200,
+    "year": 2023
+  },
+  {
     "id": "population-density",
     "title": "Population Density",
     "category": "Demographics & Society",
@@ -448,10 +623,31 @@
     "year": 2021
   },
   {
+    "id": "education-completion-primary",
+    "title": "Primary Completion Rate",
+    "category": "Expanded Indicators",
+    "count": 165,
+    "year": 2025
+  },
+  {
+    "id": "primary-enrollment-gross",
+    "title": "Primary School Enrolment",
+    "category": "Expanded Indicators",
+    "count": 190,
+    "year": 2025
+  },
+  {
     "id": "proportion-seats-held-women-parliament",
     "title": "Proportion Seats Held Women Parliament",
     "category": "Gender & Equality",
     "count": 187,
+    "year": 2025
+  },
+  {
+    "id": "terrestrial-protected-areas-percent-total",
+    "title": "Protected Land Areas",
+    "category": "Expanded Indicators",
+    "count": 213,
     "year": 2025
   },
   {
@@ -467,6 +663,20 @@
     "category": "Gender & Equality",
     "count": 187,
     "year": 2025
+  },
+  {
+    "id": "remittance-inflows-percent-gdp",
+    "title": "Remittance Inflows",
+    "category": "Expanded Indicators",
+    "count": 176,
+    "year": 2025
+  },
+  {
+    "id": "renewable-electricity-percent-total",
+    "title": "Renewable Electricity",
+    "category": "Expanded Indicators",
+    "count": 204,
+    "year": 2021
   },
   {
     "id": "renewable-energy",
@@ -488,6 +698,13 @@
     "category": "Innovation & Research",
     "count": 99,
     "year": 2024
+  },
+  {
+    "id": "total-reserves-in-months-imports",
+    "title": "Reserves in Months of Imports",
+    "category": "Expanded Indicators",
+    "count": 163,
+    "year": 2025
   },
   {
     "id": "rural-population-growth",
@@ -518,11 +735,32 @@
     "year": 2022
   },
   {
+    "id": "secondary-enrollment-gross",
+    "title": "Secondary School Enrolment",
+    "category": "Expanded Indicators",
+    "count": 173,
+    "year": 2025
+  },
+  {
     "id": "services-imports-percent-total",
     "title": "Services Imports Percent Total",
     "category": "International Trade",
     "count": 182,
     "year": 2024
+  },
+  {
+    "id": "services-value-added-percent-gdp",
+    "title": "Services Value Added",
+    "category": "Expanded Indicators",
+    "count": 200,
+    "year": 2025
+  },
+  {
+    "id": "mental-health-proxy-suicide-rate",
+    "title": "Suicide Rate",
+    "category": "Expanded Indicators",
+    "count": 185,
+    "year": 2021
   },
   {
     "id": "tariff-rate-applied-weighted",
@@ -553,6 +791,20 @@
     "year": 2025
   },
   {
+    "id": "threatened-fish-species",
+    "title": "Threatened Fish Species",
+    "category": "Expanded Indicators",
+    "count": 215,
+    "year": 2022
+  },
+  {
+    "id": "threatened-mammal-species",
+    "title": "Threatened Mammal Species",
+    "category": "Expanded Indicators",
+    "count": 215,
+    "year": 2022
+  },
+  {
     "id": "timezones-count",
     "title": "Timezones Count",
     "category": "Cultural & Structural Diversity",
@@ -564,6 +816,13 @@
     "title": "Trade Goods Services Percent Gdp",
     "category": "International Trade",
     "count": 182,
+    "year": 2024
+  },
+  {
+    "id": "tuberculosis-detection-rate",
+    "title": "Tuberculosis Detection Rate",
+    "category": "Expanded Indicators",
+    "count": 204,
     "year": 2024
   },
   {
@@ -585,7 +844,7 @@
     "title": "Urban Population",
     "category": "Demographics & Society",
     "count": 217,
-    "year": 2024
+    "year": 2025
   },
   {
     "id": "urban-population-growth",
