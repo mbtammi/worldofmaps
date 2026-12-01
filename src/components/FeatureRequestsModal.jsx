@@ -21,7 +21,6 @@ export default function FeatureRequestsModal({ open, onClose }) {
   const [justSubmittedId, setJustSubmittedId] = useState(null)
   const [loading, setLoading] = useState(false)
   const [pagination, setPagination] = useState({ page: 0, hasMore: false, total: 0 })
-  const [optimisticVotes, setOptimisticVotes] = useState({}) // For optimistic UI
 
   useEffect(() => {
     if (open) {
@@ -97,12 +96,9 @@ export default function FeatureRequestsModal({ open, onClose }) {
   }
 
   const handleUpvote = async (featureId) => {
-    // Optimistic UI update
-    setOptimisticVotes(prev => ({
-      ...prev,
-      [featureId]: (prev[featureId] || 0) + 1
-    }))
-    
+    // Optimistic bump straight onto f.votes. A parallel tally added to f.votes at render
+    // time would be counted twice the moment loadFeatures replaced f.votes with the
+    // server's already-incremented value, which is the bug this replaced.
     setFeatures(prev => prev.map(f => 
       f.id === featureId 
         ? { ...f, votes: f.votes + 1 }
@@ -120,11 +116,6 @@ export default function FeatureRequestsModal({ open, onClose }) {
         }
       } else {
         // Revert optimistic update
-        setOptimisticVotes(prev => ({
-          ...prev,
-          [featureId]: Math.max(0, (prev[featureId] || 0) - 1)
-        }))
-        
         setFeatures(prev => prev.map(f => 
           f.id === featureId 
             ? { ...f, votes: Math.max(0, f.votes - 1) }
@@ -135,11 +126,6 @@ export default function FeatureRequestsModal({ open, onClose }) {
       }
     } catch (err) {
       // Revert optimistic update on error
-      setOptimisticVotes(prev => ({
-        ...prev,
-        [featureId]: Math.max(0, (prev[featureId] || 0) - 1)
-      }))
-      
       setFeatures(prev => prev.map(f => 
         f.id === featureId 
           ? { ...f, votes: Math.max(0, f.votes - 1) }
@@ -221,7 +207,7 @@ export default function FeatureRequestsModal({ open, onClose }) {
               <div className="fr-item-actions">
                 <button onClick={()=>handleUpvote(f.id)} className="fr-upvote" aria-label={`Upvote feature ${f.title}`}><Icon name="arrowUp" /></button>
                 <div className="fr-vote-count">
-                  {f.votes + (optimisticVotes[f.id] || 0)} vote{f.votes===1?'':'s'}
+                  {f.votes} vote{f.votes===1?'':'s'}
                 </div>
               </div>
             </div>
