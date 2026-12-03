@@ -1,5 +1,30 @@
 [
   {
+    "slug": "human-development-index-explained",
+    "title": "What the Human Development Index Actually Measures (and Where It Misleads)",
+    "description": "How UNDP builds the HDI from health, schooling and income, who leads the 2026 ranking, and why Guyana, Tonga and Cuba sit far from where their income says they should.",
+    "date": "2026-12-03",
+    "tags": [
+      "economy",
+      "health",
+      "analysis"
+    ],
+    "readingMinutes": 6,
+    "noindex": false
+  },
+  {
+    "slug": "who-decides-if-a-country-is-developed",
+    "title": "Who Decides Whether a Country Is 'Developed'? The UN, World Bank and IMF Disagree",
+    "description": "There is no official list of developed countries. The World Bank, IMF and UN sort the world differently, so Poland, Singapore and Mexico land in different groups.",
+    "date": "2026-12-03",
+    "tags": [
+      "economy",
+      "analysis"
+    ],
+    "readingMinutes": 5,
+    "noindex": false
+  },
+  {
     "slug": "child-mortality-since-2000",
     "title": "Has Child Mortality Actually Fallen? 196 Countries, 2000 to 2024",
     "description": "Deaths before age five fell from an average of 55 per 1,000 births to 24 across 196 countries. Rwanda cut its rate by 80%. Six countries went the other way.",
