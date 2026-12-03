@@ -9,7 +9,7 @@ import StatsModal from './StatsModal'
 import { submitGlobalResult, fetchDailyGlobalStats } from '../data/globalStatsClient'
 import { GLOBAL_MIN_PLAYS } from '../data/globalComparison'
 import { initializeTheme, getNextTheme, applyTheme, getCurrentTheme, getAllThemes } from '../data/themeManager'
-import { generateShareText, copyTextToClipboard, tryWebShare, captureGlobeImage, createPolaroidImage, createStoryShareImage } from '../data/shareUtils'
+import { generateShareText, copyTextToClipboard, tryWebShare } from '../data/shareUtils'
 import FeatureRequestsModal from './FeatureRequestsModal'
 import { hasNewFeaturesRemote } from '../data/featureRequestsRemote'
 import Icon from './Icon'
@@ -519,59 +519,20 @@ function DailyGame() {
       mode: hardMode ? 'hard' : 'normal',
     }
     trackEvent('share_click', gameState.dataset.challengeInfo?.dayIndex)
-    setShareStatus('preparing')
-    // Create 9:16 story image (no title reveal)
-    // Capture globe via stable id (#world-globe-canvas)
-    const polyUrl = await createStoryShareImage(undefined, {
-      dayIndex: result.dayIndex,
-      isWon: result.isWon,
-      guessCount: result.guessCount
-    })
-    if (!polyUrl) {
-      console.warn('[DailyGame] Story share image generation returned null (no globe capture).')
-    }
+
+    // Everything below stays inside the click's user-activation window. The earlier version
+    // awaited a 9:16 globe capture first, which bought about five seconds of silence and
+    // spent the activation token, so the popup it then opened was blocked. ShareSheet
+    // already builds that image for anyone who wants it.
     const text = generateShareText(result)
-
-    // Try Web Share with image if possible
-    let shared = false
-    if (polyUrl && navigator.canShare && window.fetch) {
-      try {
-        const blob = await (await fetch(polyUrl)).blob()
-        const file = new File([blob], `worldofmaps-day${result.dayIndex||'x'}.png`, { type: 'image/png' })
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text })
-          setShareStatus('shared-image')
-          shared = true
-        }
-      } catch (e) {
-        if (e && (e.name === 'AbortError' || e.message === 'Share canceled' || e.message === 'The request is aborted')) {
-          console.log('[Share] User canceled share – not treating as error.')
-        } else {
-          console.warn('Image share failed, fallback to text:', e.message)
-        }
-      }
+    if (await tryWebShare({ text })) {
+      setShareStatus('shared-text')
+      setTimeout(()=> setShareStatus(null), 3500)
+      return
     }
-    if (shared) { setTimeout(()=> setShareStatus(null), 3500); return }
-
-    // Try text-only sharing
-    if (!shared) {
-      const textShared = await tryWebShare({ text })
-      if (textShared) {
-        setShareStatus('shared-text')
-        setTimeout(()=> setShareStatus(null), 3500)
-        return
-      }
-    }
-    // Fallback copy + open image preview
     const copied = await copyTextToClipboard(text)
-    if (polyUrl) {
-      const w = window.open()
-      if (w) {
-        w.document.write(`<title>WorldOfMaps Share</title><img src="${polyUrl}" style="max-width:100%;height:auto;display:block;margin:20px auto;border:12px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,0.25);" />`)
-      }
-    }
-    setShareStatus(copied ? (polyUrl ? 'copied+image' : 'copied') : 'failed')
-    setTimeout(()=> setShareStatus(null), 4000)
+    setShareStatus(copied ? 'copied' : 'failed')
+    setTimeout(()=> setShareStatus(null), 3500)
   }
 
   // Build + share a /challenge/<today-date> URL so the recipient sees the inviter's score.
@@ -1115,12 +1076,21 @@ function DailyGame() {
                 {extremesLine && <p className="extremes-line">{extremesLine}</p>}
               </div>
             )}
-            <div className="next-puzzle">
-              <span className="next-puzzle-label">Next map in</span>
-              <span className="next-puzzle-clock">{resetCountdown}</span>
-            </div>
             <div style={{display:'flex',flexDirection:'column',gap:8,marginTop:10}}>
-              <button className="option-btn" onClick={handleShare}>Quick Share (Image)</button>
+              {/* The headline action, so it carries the headline styling. It used to be the
+                  only unstyled button in the stack, sitting above a filled "Challenge a
+                  friend", and it drew no clicks at all across 116 finished games. */}
+              <button
+                className="option-btn"
+                style={{
+                  background: 'rgba(127, 209, 255, 0.34)',
+                  borderColor: 'rgba(127, 209, 255, 0.7)',
+                  fontWeight: 600,
+                }}
+                onClick={handleShare}
+              >
+                <Icon name="share" /> Share result
+              </button>
               {!isPastDay && (
                 <button
                   className="option-btn"
@@ -1134,6 +1104,24 @@ function DailyGame() {
                 </button>
               )}
               <button className="option-btn" style={{background:'rgba(255,255,255,0.08)'}} onClick={()=> setShareSheetOpen(true)}>More Share Options</button>
+              {/* Sits with the buttons it reports on. It used to render below the whole
+                  keep-playing block, which on a short panel put it under the fold. */}
+              {shareStatus && (
+                <div style={{fontSize:'0.75em',opacity:0.9,textAlign:'center'}}>
+                  {shareStatus === 'preparing' && 'Preparing…'}
+                  {shareStatus === 'shared-text' && <><Icon name="check" /> Shared</>}
+                  {shareStatus === 'copied' && <><Icon name="check" /> Copied to clipboard</>}
+                  {shareStatus === 'failed' && <><Icon name="close" /> Share failed</>}
+                </div>
+              )}
+            </div>
+
+            {/* Below the share buttons, not above them. On a 390x844 phone the countdown's
+                large clock pushed the first share button to y=856 in an 844px viewport, so
+                the one action that grows the game started off screen. */}
+            <div className="next-puzzle">
+              <span className="next-puzzle-label">Next map in</span>
+              <span className="next-puzzle-clock">{resetCountdown}</span>
             </div>
 
             {/* A first-time player who finishes their only puzzle used to be told to come back
@@ -1154,16 +1142,6 @@ function DailyGame() {
               </div>
               <span className="keep-playing-note">None of these affect your daily streak.</span>
             </div>
-            {shareStatus && (
-              <div style={{marginTop:8,fontSize:'0.7em',opacity:0.8}}>
-                {shareStatus === 'preparing' && 'Generating image…'}
-                {shareStatus === 'shared-image' && <><Icon name="check" /> Shared image</>}
-                {shareStatus === 'shared-text' && <><Icon name="check" /> Shared text</>}
-                {shareStatus === 'copied' && <><Icon name="check" /> Copied text</>}
-                {shareStatus === 'copied+image' && <><Icon name="check" /> Copied text + opened image</>}
-                {shareStatus === 'failed' && <><Icon name="close" /> Share failed</>}
-              </div>
-            )}
           </div>
         )}
         
