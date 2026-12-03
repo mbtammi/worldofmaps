@@ -93,20 +93,57 @@ const WEIGHTING_CONFIG = {
   // Curated high-approachability / broad-interest datasets (keep list modest)
   FEATURED_DATASETS: [
     'population-density',
+    // People, money, work
+    'population-total',
+    'population-growth',
+    'population-ages-65',
     'gdp-per-capita',
-    'life-expectancy',
-    'internet-users',
-    'forest-coverage',
+    'gdp-total',
     'unemployment-rate',
-    'renewable-energy',
-    'urban-population',
-    'literacy-rate',
-    'electricity-access',
-    'co2-emissions',
-    'healthcare-expenditure',
-    'education-expenditure',
+    'inflation-rate',
+    'land-area',
+    // Life and health
+    'life-expectancy',
+    'infant-mortality',
+    'maternal-mortality',
+    'fertility-rate',
     'birth-rate',
-    'death-rate'
+    'death-rate',
+    'healthcare-expenditure',
+    'physicians-density',
+    'hospital-beds',
+    'diabetes-prevalence-total',
+    'obesity-prevalence-male',
+    'obesity-prevalence-female',
+    'alcohol-consumption',
+    'mental-health-proxy-suicide-rate',
+    // Connectivity
+    'internet-users',
+    'mobile-subscriptions',
+    'fixed-broadband',
+    // Land and energy
+    'forest-coverage',
+    'renewable-energy',
+    'agricultural-land-percent-land-area',
+    // Schooling
+    'literacy-rate',
+    'education-expenditure',
+    'tertiary-enrollment',
+    // Infrastructure
+    'electricity-access',
+    'water-access',
+    'sanitation-access',
+    'urban-population',
+    'urban-population-percent',
+    // Society and state
+    'corruption-perception',
+    'democracy-index',
+    'press-freedom',
+    'happiness-index',
+    'military-expenditure-percent-gdp',
+    // Quiz-friendly trivia
+    'timezones-count',
+    'languages-count',
   ]
 }
 
@@ -176,7 +213,12 @@ function getDatasetForDay(dayIndex) {
     const pattern = []
     let fPtr = 0, ePtr = 0
     let fPlaced = 0, ePlaced = 0
-    const targetFrac = WEIGHTING_CONFIG.FEATURED_FRACTION
+    // A fraction the featured pool cannot sustain spends it early: at 0.7 with 14 featured in
+    // a 125-day cycle, every featured dataset was placed by about position 20 and the
+    // remaining 105 days were an undifferentiated lottery. Day 348 landed there and 20 of its
+    // 37 players burned all five guesses. Capping the fraction at what the pool can actually
+    // cover spreads the approachable days across the whole cycle instead.
+    const targetFrac = Math.min(WEIGHTING_CONFIG.FEATURED_FRACTION, featuredPool.length / totalPool)
     for (let pos = 0; pos < totalPool; pos++) {
       // Expected featured count up to this position (1-based for expectation)
       const expectedFeatured = Math.round((pos + 1) * targetFrac)

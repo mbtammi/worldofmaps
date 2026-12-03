@@ -43,4 +43,8 @@ export const PINNED_DAYS = {
   346: 'sanitation-access',
   347: 'fertility-rate',
   348: 'agriculture-value',
+  // Added 2026-12-03, before the approachable pool grew from 14 to 44. Both days were played:
+  // day 349 recorded 51 finished games and day 350 was live when the pins were written.
+  349: 'electricity-consumption',
+  350: 'cause-communicable-mortality-percent',
 }
