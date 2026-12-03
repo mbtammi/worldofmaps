@@ -14,7 +14,10 @@
 import { getRedis } from './_redisClient.js'
 
 const EVENTS = [
-  'game_start', // daily game finished loading and is playable
+  'game_start', // daily game finished loading and is playable. A page load, not an attempt:
+                // it fires for a visitor who never guesses, and again when someone who
+                // already finished reloads the page.
+  'game_first_guess', // the player actually committed a guess. The honest denominator.
   'game_abandon', // left with a game in progress (beacon on page hide)
   'share_click',
   'challenge_click',

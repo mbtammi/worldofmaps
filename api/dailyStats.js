@@ -23,6 +23,7 @@ export default async function handler(req, res) {
       const num = (v) => parseInt(v || '0', 10)
       const funnel = {
         starts: num(events.game_start),
+        firstGuesses: num(events.game_first_guess),
         abandons: num(events.game_abandon),
         shares: num(events.share_click),
         challenges: num(events.challenge_click),
@@ -41,7 +42,8 @@ export default async function handler(req, res) {
           histogram: {},
           avgGuesses: null,
           funnel,
-          completionRate: funnel.starts ? 0 : null,
+          completionRate: (funnel.firstGuesses || funnel.starts) ? 0 : null,
+          completionBasis: funnel.firstGuesses ? 'first_guess' : 'page_load',
           storage: 'redis',
           transport: redis.transport,
         })
@@ -88,8 +90,17 @@ export default async function handler(req, res) {
         avgDurationMs: (plays && durationTotal) ? Math.round(durationTotal / plays) : null,
         updatedAt: data.updatedAt ? parseInt(data.updatedAt) : null,
         funnel,
-        // starts -> plays is the completion rate; the gap is who gave up on the puzzle.
-        completionRate: funnel.starts ? +((plays / funnel.starts) * 100).toFixed(1) : null,
+        // Of the players who committed a guess, how many finished. Measured against
+        // game_start this read as 52%, but that denominator counts page loads, including a
+        // finisher reloading, so it understated completion by an unknown margin. Days before
+        // game_first_guess shipped have no firstGuesses, so they keep the old basis and stay
+        // comparable with what was reported at the time.
+        completionRate: funnel.firstGuesses
+          ? +((plays / funnel.firstGuesses) * 100).toFixed(1)
+          : funnel.starts
+            ? +((plays / funnel.starts) * 100).toFixed(1)
+            : null,
+        completionBasis: funnel.firstGuesses ? 'first_guess' : 'page_load',
         storage: 'redis',
         transport: redis.transport,
       })

@@ -414,6 +414,11 @@ function DailyGame() {
     autoScrollRef.current.active = false
     setShowScrollHint(false)
     if (gameState && !gameState.isComplete) {
+      // Before processGuess, so it reflects the state this click acted on. game_start counts
+      // page loads, so it is this event that says a real attempt began.
+      if (gameState.guesses.length === 0 && !isPastDay) {
+        trackEvent('game_first_guess', gameState.dataset?.challengeInfo?.dayIndex, { once: true })
+      }
       const newGameState = processGuess(gameState, selectedOption)
       
       // Show missed guess toast if guess was wrong
