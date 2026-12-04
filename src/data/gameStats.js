@@ -240,6 +240,35 @@ function computeMedianFromHistogram(hist, wins) {
   return (expanded[mid-1] + expanded[mid]) / 2
 }
 
+/**
+ * What kind of visit this is, judged from the date of the player's last finished game:
+ * 'new' | 'replay_today' | 'return_recent' | 'return_lapsed'.
+ *
+ * This is the one retention signal the game can report without identifying anyone. Counting
+ * visitors across days needs a durable per-person key, which the site does not have and does
+ * not want; Vercel's analytics cannot do it either, because its visitor hash is reset daily
+ * by design. But the browser already knows when it last finished a game, so each visit can
+ * classify *itself* and be counted as a number. Nothing leaves the device but the bucket name.
+ *
+ * 'replay_today' is kept separate rather than folded into the returning buckets because it is
+ * not a second player, it is the same one reloading — and game_start fires again on reload.
+ * Keeping it apart means the four buckets sum to starts and can be read as a split.
+ *
+ * Parses the local-midnight convention lastPlayedDate is written with (toDateString above),
+ * so someone who finishes at 23:00 and comes back at 09:00 counts as returning the next day.
+ */
+export const getVisitKind = () => {
+  const last = getStats().lastPlayedDate
+  if (!last) return 'new'
+  const lastMs = new Date(last).getTime()
+  if (Number.isNaN(lastMs)) return 'new'
+  const startOfToday = new Date(new Date().toDateString()).getTime()
+  const days = Math.round((startOfToday - lastMs) / (24 * 60 * 60 * 1000))
+  if (days <= 0) return 'replay_today'
+  if (days <= 2) return 'return_recent'
+  return 'return_lapsed'
+}
+
 // Check if user has played today
 export const hasPlayedToday = () => {
   const stats = getStats()

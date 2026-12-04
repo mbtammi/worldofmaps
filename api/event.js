@@ -20,6 +20,13 @@ const EVENTS = [
                 // it fires for a visitor who never guesses, and again when someone who
                 // already finished reloads the page.
   'game_first_guess', // the player actually committed a guess. The honest denominator.
+  // How each start classifies itself, from the date of that browser's last finished game.
+  // One of these fires with every game_start, so the four sum to starts. Still counters:
+  // the browser decides its own bucket and sends a name, never anything identifying.
+  'start_new', // no finished game on this device before
+  'start_replay_today', // already finished today — a reload, not another player
+  'start_return_recent', // last finished 1-2 days ago; the daily habit is intact
+  'start_return_lapsed', // last finished 3+ days ago; won back
   'game_abandon', // left with a game in progress (beacon on page hide)
   'share_click',
   'challenge_click',

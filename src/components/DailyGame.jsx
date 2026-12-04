@@ -4,7 +4,7 @@ import { SITE_URL } from '../seo/routeMeta'
 import GlobeView from './GlobeView'
 import { getTodaysDataset, createGameState, processGuess, finalizeGame, guessBudgetFor } from '../data/gameManager'
 import { hasPlayedToday, markTodayAsPlayed, getDatasetByDate, getDatasetIdForDate, getDateStringForDaysAgo, getTimeUntilReset } from '../data/dailyChallenge'
-import { getLeaderboardData, getCalculatedStats, bucketForGuessCount } from '../data/gameStats'
+import { getLeaderboardData, getCalculatedStats, bucketForGuessCount, getVisitKind } from '../data/gameStats'
 import StatsModal from './StatsModal'
 import { submitGlobalResult, fetchDailyGlobalStats } from '../data/globalStatsClient'
 import { GLOBAL_MIN_PLAYS } from '../data/globalComparison'
@@ -19,6 +19,15 @@ import { trackEvent, trackAbandonOnExit } from '../data/events'
 import SEO from './SEO'
 import { ROUTE_META } from '../seo/routeMeta'
 import './DailyGame.css'
+
+// Which funnel counter a visit reports itself as. Spelled out rather than built from the
+// kind so every name the client can send is greppable here and in api/event.js's allowlist.
+const VISIT_EVENTS = {
+  new: 'start_new',
+  replay_today: 'start_replay_today',
+  return_recent: 'start_return_recent',
+  return_lapsed: 'start_return_lapsed',
+}
 
 // Lazy load ShareSheet to improve initial page load performance
 const ShareSheet = lazy(() => import('./ShareSheet'))
@@ -329,8 +338,12 @@ function DailyGame() {
         
         // Stats & global averages now lazy-loaded after first paint (see effect below)
         
-        if (!isPastDay) trackEvent('game_start', dataset.challengeInfo?.statsDay, { once: true })
-        else trackEvent('archive_play', dataset.challengeInfo?.statsDay, { once: true })
+        if (!isPastDay) {
+          trackEvent('game_start', dataset.challengeInfo?.statsDay, { once: true })
+          // Alongside the start, not instead of it: the four buckets sum to starts, so the
+          // split is readable and a miscount in either shows up as a mismatch.
+          trackEvent(VISIT_EVENTS[getVisitKind()], dataset.challengeInfo?.statsDay, { once: true })
+        } else trackEvent('archive_play', dataset.challengeInfo?.statsDay, { once: true })
       } catch (error) {
         console.error('DailyGame: Failed to initialize game:', error)
         setLoadError(error.message || 'Failed to load today\'s challenge. Please try again.')

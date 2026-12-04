@@ -49,6 +49,13 @@ export default async function handler(req, res) {
       const funnel = {
         starts: num(events.game_start),
         firstGuesses: num(events.game_first_guess),
+        // How the day's starts split by what the browser last did. These four add up to
+        // starts; startReplayToday is the reload share, so starts minus it is closer to the
+        // number of distinct loads than starts alone.
+        startNew: num(events.start_new),
+        startReplayToday: num(events.start_replay_today),
+        startReturnRecent: num(events.start_return_recent),
+        startReturnLapsed: num(events.start_return_lapsed),
         abandons: num(events.game_abandon),
         shares: num(events.share_click),
         challenges: num(events.challenge_click),
