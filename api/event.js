@@ -4,7 +4,9 @@
 // need a Pro team, and the one thing we could not see was how many people load the game and
 // never finish it — api/submitResult.js only fires on completion.
 //
-// Storage: one Redis hash per day (`daily:<dayIndex>:events`), one counter per event name.
+// Storage: one Redis hash per day (`daily:<absoluteDay>:events`), one counter per event name.
+// The key is the absolute day, not the 365-day rotation index, so a key names one calendar
+// day and the series can be ordered. See dailyChallenge.getAbsoluteDayIndex.
 // No identifiers, no payloads, no per-user rows — just counters, same privacy posture as
 // submitResult. Falls back to an in-memory tally when Redis is not configured (local dev).
 //

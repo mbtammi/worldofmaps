@@ -49,7 +49,7 @@ export default function YearGame() {
         const ch = await getTodaysYearChallenge()
         if (cancelled) return
         setChallenge(ch)
-        trackEvent('year_start', ch.dayIndex, { once: true })
+        trackEvent('year_start', ch.statsDay, { once: true })
         // Restore previously-submitted guess for today, if any
         try {
           const raw = localStorage.getItem(STORAGE_KEY(ch.dayIndex))
@@ -93,7 +93,7 @@ export default function YearGame() {
     if (submitted || !challenge || guess == null) return
     setSubmitted(true)
     haptic(Math.abs(guess - challenge.year) <= 1 ? 'win' : 'wrong')
-    trackEvent('year_submit', challenge.dayIndex)
+    trackEvent('year_submit', challenge.statsDay)
     try {
       localStorage.setItem(STORAGE_KEY(challenge.dayIndex), JSON.stringify({ guess, submitted: true }))
     } catch { /* ignore */ }

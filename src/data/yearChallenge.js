@@ -2,7 +2,7 @@
 // in a multi-year window and asks the player to guess which year it's from. Today's year is
 // picked deterministically from the day index, so every player sees the same puzzle.
 
-import { getCurrentDayIndex } from './dailyChallenge.js'
+import { getCurrentDayIndex, getAbsoluteDayIndex } from './dailyChallenge.js'
 
 // Rotated by day index so the mode doesn't show the same puzzle forever. Must match the ids
 // built by scripts/build-year-data.js; scripts/check-year-mode.mjs asserts they line up.
@@ -31,11 +31,15 @@ async function loadYearDataset(id) {
 
 export async function getTodaysYearChallenge() {
   const dayIndex = getCurrentDayIndex()
+  const statsDay = getAbsoluteDayIndex()
   const data = await loadYearDataset(yearDatasetForDay(dayIndex))
   const years = data.availableYears
   const year = years[(dayIndex + Math.floor(dayIndex / YEAR_MODE_DATASETS.length)) % years.length]
   return {
     dayIndex,
+    // dayIndex picks the dataset and keys localStorage; statsDay is what gets reported,
+    // because dayIndex wraps every 365 days. See dailyChallenge.getAbsoluteDayIndex.
+    statsDay,
     year,
     yearData: data.years[String(year)],
     title: data.title,

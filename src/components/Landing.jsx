@@ -5,7 +5,7 @@ import Footer from './Footer'
 import Icon from './Icon'
 import SEO from './SEO'
 import { ROUTE_META } from '../seo/routeMeta'
-import { getCurrentDayIndex } from '../data/dailyChallenge'
+import { getAbsoluteDayIndex } from '../data/dailyChallenge'
 import './Landing.css'
 
 function Landing() {
@@ -18,8 +18,7 @@ function Landing() {
     let cancelled = false
     ;(async () => {
       try {
-        const dayIndex = getCurrentDayIndex()
-        const r = await fetch(`/api/dailyStats?dayIndex=${dayIndex}`)
+        const r = await fetch(`/api/dailyStats?dayIndex=${getAbsoluteDayIndex()}`)
         if (!r.ok) return
         const data = await r.json()
         if (cancelled) return

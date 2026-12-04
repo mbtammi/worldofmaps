@@ -71,19 +71,35 @@ function seededShuffle(array, seed) {
   return shuffled
 }
 
-// Get the current day index based purely on UTC and the configured RESET_HOUR_UTC.
-// This avoids unreliable string->Date timezone parsing and guarantees the day rolls over
-// exactly at RESET_HOUR_UTC no matter the user's local timezone or DST.
-// Formula: floor( (nowUTC - resetHourUTC)/MS_PER_DAY )
+// Which slot of the rotation today is: 0..CYCLE_LENGTH_DAYS-1. This is the number that picks
+// the map and that the player sees as "Day N". It repeats every year by design, so it is the
+// wrong key for anything that records history — use getAbsoluteDayIndex for that.
 export function getCurrentDayIndex() {
+  const rawIndex = getAbsoluteDayIndex()
+  // Use modulo cycle length with positive normalization
+  const cycleIndex = ((rawIndex % CHALLENGE_CONFIG.CYCLE_LENGTH_DAYS) + CHALLENGE_CONFIG.CYCLE_LENGTH_DAYS) % CHALLENGE_CONFIG.CYCLE_LENGTH_DAYS
+  return cycleIndex
+}
+
+// Days since the Unix epoch, counted from RESET_HOUR_UTC and never wrapped.
+// Formula: floor( (nowUTC - resetHourUTC)/MS_PER_DAY ). Computing it from UTC rather than
+// parsing a date string means the day rolls over at exactly RESET_HOUR_UTC regardless of the
+// player's timezone or DST.
+//
+// getCurrentDayIndex() wraps at CYCLE_LENGTH_DAYS, which is right for picking a map and
+// wrong for recording anything: cycle index 350 means 2026-12-03 and 2027-12-03 and every
+// 3rd of December after that. Stats and funnel counters are keyed on this instead, so one
+// key is always one calendar day and the series can be sorted.
+//
+// The two number spaces cannot collide. A cycle index is 0..364; an absolute index passed
+// 20000 in 2024 and only grows. That is what lets the counters written under cycle keys
+// before 2026-12-04 stay readable rather than needing a migration.
+export function getAbsoluteDayIndex() {
   const MS_PER_HOUR = 60 * 60 * 1000
   const MS_PER_DAY = 24 * MS_PER_HOUR
   const nowUtcMs = Date.now() // JS Date.now is UTC-based epoch ms
   const shifted = nowUtcMs - (CHALLENGE_CONFIG.RESET_HOUR_UTC * MS_PER_HOUR)
-  // Use modulo cycle length with positive normalization
-  const rawIndex = Math.floor(shifted / MS_PER_DAY)
-  const cycleIndex = ((rawIndex % CHALLENGE_CONFIG.CYCLE_LENGTH_DAYS) + CHALLENGE_CONFIG.CYCLE_LENGTH_DAYS) % CHALLENGE_CONFIG.CYCLE_LENGTH_DAYS
-  return cycleIndex
+  return Math.floor(shifted / MS_PER_DAY)
 }
 
 // Featured dataset weighting configuration (can be tuned)
@@ -323,6 +339,9 @@ export async function getTodaysDataset() {
       const ds = { ...raw }
       ds.challengeInfo = {
         dayIndex: todayIndex,
+        // What the player sees ("Day 350") and what gets recorded are deliberately different
+        // numbers: dayIndex wraps every 365 days, statsDay never does. See getAbsoluteDayIndex.
+        statsDay: getAbsoluteDayIndex(),
         challengeDate: new Date().toISOString().split('T')[0],
         nextResetTime: getNextResetTime(),
         challengeId: `${id}-d${todayIndex}`,
@@ -419,6 +438,9 @@ export async function getDatasetByDate(dateString) {
     ...dataset,
     challengeInfo: {
       dayIndex: cycleIndex,
+      // fullDayIndex is already the absolute day this date maps to, so an archive play
+      // records against the day its puzzle belongs to rather than a wrapped cycle slot.
+      statsDay: fullDayIndex,
       challengeDate: dateString,
       challengeId: `${datasetId}-d${fullDayIndex}`,
       primaryId: datasetId,

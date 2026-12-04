@@ -8,6 +8,32 @@ import { getRedis } from './_redisClient.js'
 
 let memoryBuffer = [] // Should mirror submitResult's fallback; duplication acceptable for simplicity
 
+// Counters written before 2026-12-04 were keyed on the 365-day rotation index, which repeats
+// every year and so cannot carry a date. They are keyed on the absolute day now (see
+// dailyChallenge.getAbsoluteDayIndex). For the days that straddle the change, read both keys
+// and add them: every write landed in exactly one of the two, so the sum cannot double count.
+// A cycle index is 0..364 and an absolute index is five digits, so the two never name the
+// same key, and this whole path stops doing anything once the window is behind us.
+const LEGACY_CYCLE_KEYS_UNTIL_DAY = 20791 // 2026-12-04, the day absolute keys went live
+const CYCLE_LENGTH_DAYS = 365
+
+async function readDayHash(redis, dayIndex, suffix) {
+  const current = (await redis.hgetall(`daily:${dayIndex}:${suffix}`)) || {}
+  const legacyDay = ((dayIndex % CYCLE_LENGTH_DAYS) + CYCLE_LENGTH_DAYS) % CYCLE_LENGTH_DAYS
+  // legacyDay === dayIndex means the caller passed a cycle index, so there is nothing older
+  // to merge and reading again would count the same hash twice.
+  if (dayIndex > LEGACY_CYCLE_KEYS_UNTIL_DAY || legacyDay === dayIndex) return current
+
+  const legacy = (await redis.hgetall(`daily:${legacyDay}:${suffix}`)) || {}
+  const merged = { ...legacy }
+  for (const [k, v] of Object.entries(current)) {
+    if (k === 'datasetId') merged[k] = v
+    else if (k === 'updatedAt') merged[k] = String(Math.max(parseInt(v || '0', 10), parseInt(legacy[k] || '0', 10)))
+    else merged[k] = String(parseInt(v || '0', 10) + parseInt(legacy[k] || '0', 10))
+  }
+  return merged
+}
+
 export default async function handler(req, res) {
   try {
     const dayIndex = parseInt(req.query.dayIndex)
@@ -15,11 +41,10 @@ export default async function handler(req, res) {
 
     const redis = getRedis()
     if (redis) {
-      const baseKey = `daily:${dayIndex}:stats`
-      const data = await redis.hgetall(baseKey)
+      const data = await readDayHash(redis, dayIndex, 'stats')
       // Funnel counters written by api/event.js. Kept in a separate hash so the game's own
       // stats payload stays unchanged for older clients.
-      const events = await redis.hgetall(`daily:${dayIndex}:events`)
+      const events = await readDayHash(redis, dayIndex, 'events')
       const num = (v) => parseInt(v || '0', 10)
       const funnel = {
         starts: num(events.game_start),

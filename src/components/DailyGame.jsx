@@ -99,7 +99,7 @@ function DailyGame() {
     try { return localStorage.getItem('worldofthemaps_hard_mode') === '1' } catch { return false }
   })
   const toggleHardMode = () => {
-    trackEvent(hardMode ? 'hard_mode_off' : 'hard_mode_on', gameState?.dataset?.challengeInfo?.dayIndex)
+    trackEvent(hardMode ? 'hard_mode_off' : 'hard_mode_on', gameState?.dataset?.challengeInfo?.statsDay)
     try { localStorage.setItem('worldofthemaps_hard_mode', hardMode ? '0' : '1') } catch (_) {}
     window.location.reload()
   }
@@ -154,10 +154,12 @@ function DailyGame() {
     ;(async () => {
       try {
         const ydDate = getDateStringForDaysAgo(1)
-        const { id: ydId, cycleIndex: ydCycleIndex } = getDatasetIdForDate(ydDate)
+        // fullDayIndex, not cycleIndex: stats are keyed on the absolute day so that one key
+        // means one date. See dailyChallenge.getAbsoluteDayIndex.
+        const { id: ydId, fullDayIndex: ydStatsDay } = getDatasetIdForDate(ydDate)
         const [snapResp, gStats] = await Promise.all([
           fetch(`/data/atlas/${ydId}.json`),
-          fetchDailyGlobalStats(ydCycleIndex).catch(() => null),
+          fetchDailyGlobalStats(ydStatsDay).catch(() => null),
         ])
         if (cancelled || !snapResp.ok) return
         const snapshot = await snapResp.json()
@@ -192,13 +194,13 @@ function DailyGame() {
   // Report games left in progress. Paired with game_start and the completion count from
   // submitResult, this gives the whole funnel: loaded -> started -> finished.
   useEffect(() => {
-    const dayIndex = gameState?.dataset?.challengeInfo?.dayIndex
-    if (isPastDay || dayIndex == null) return
+    const statsDay = gameState?.dataset?.challengeInfo?.statsDay
+    if (isPastDay || statsDay == null) return
     return trackAbandonOnExit(
-      dayIndex,
+      statsDay,
       () => gameStateRef.current && !gameStateRef.current.isComplete && gameStateRef.current.guesses.length > 0,
     )
-  }, [gameState?.dataset?.challengeInfo?.dayIndex, isPastDay])
+  }, [gameState?.dataset?.challengeInfo?.statsDay, isPastDay])
 
   // Extremes reveal. Driven by isComplete rather than the guess handler so it also appears
   // when a finished game is restored from localStorage on a reload.
@@ -327,8 +329,8 @@ function DailyGame() {
         
         // Stats & global averages now lazy-loaded after first paint (see effect below)
         
-        if (!isPastDay) trackEvent('game_start', dataset.challengeInfo?.dayIndex, { once: true })
-        else trackEvent('archive_play', dataset.challengeInfo?.dayIndex, { once: true })
+        if (!isPastDay) trackEvent('game_start', dataset.challengeInfo?.statsDay, { once: true })
+        else trackEvent('archive_play', dataset.challengeInfo?.statsDay, { once: true })
       } catch (error) {
         console.error('DailyGame: Failed to initialize game:', error)
         setLoadError(error.message || 'Failed to load today\'s challenge. Please try again.')
@@ -372,9 +374,9 @@ function DailyGame() {
           setStats(currentStats)
         } catch(e) { console.warn('Lazy stats load failed', e) }
         try {
-          const dayIndex = gameState.dataset?.challengeInfo?.dayIndex
-          if (dayIndex != null) {
-            const cacheKey = `worldofmaps_global_avg_${dayIndex}`
+          const statsDay = gameState.dataset?.challengeInfo?.statsDay
+          if (statsDay != null) {
+            const cacheKey = `worldofmaps_global_avg_${statsDay}`
             try {
               const cached = localStorage.getItem(cacheKey)
               if (cached) {
@@ -382,7 +384,7 @@ function DailyGame() {
                 if (!Number.isNaN(num)) setGlobalAvg(num)
               }
             } catch(_){/* ignore */}
-            fetchDailyGlobalStats(dayIndex).then(data => {
+            fetchDailyGlobalStats(statsDay).then(data => {
               if (data && typeof data.avgGuesses === 'number') {
                 const rounded = Math.round(Number(data.avgGuesses) * 10) / 10
                 if (!Number.isNaN(rounded)) {
@@ -417,7 +419,7 @@ function DailyGame() {
       // Before processGuess, so it reflects the state this click acted on. game_start counts
       // page loads, so it is this event that says a real attempt began.
       if (gameState.guesses.length === 0 && !isPastDay) {
-        trackEvent('game_first_guess', gameState.dataset?.challengeInfo?.dayIndex, { once: true })
+        trackEvent('game_first_guess', gameState.dataset?.challengeInfo?.statsDay, { once: true })
       }
       const newGameState = processGuess(gameState, selectedOption)
       
@@ -473,15 +475,15 @@ function DailyGame() {
           setTimeout(()=> setShowWinToast(false), 3000)
         }
         // Refresh global average after submission (delayed to allow backend aggregation)
-        const dayIndex = newGameState.dataset.challengeInfo?.dayIndex
-        if (dayIndex != null) {
+        const statsDay = newGameState.dataset.challengeInfo?.statsDay
+        if (statsDay != null) {
           setTimeout(() => {
-            fetchDailyGlobalStats(dayIndex).then(data => {
+            fetchDailyGlobalStats(statsDay).then(data => {
               if (data && typeof data.avgGuesses === 'number') {
                 const rounded = Math.round(Number(data.avgGuesses) * 10) / 10
                 if (!Number.isNaN(rounded)) {
                   setGlobalAvg(rounded)
-                  try { localStorage.setItem(`worldofmaps_global_avg_${dayIndex}`, rounded.toString()) } catch(_){}
+                  try { localStorage.setItem(`worldofmaps_global_avg_${statsDay}`, rounded.toString()) } catch(_){}
                 }
               }
               if (data && typeof data.plays === 'number') setPlaysToday(data.plays)
@@ -494,7 +496,7 @@ function DailyGame() {
           try {
             submitGlobalResult({
               datasetId: newGameState.dataset.id,
-              dayIndex: newGameState.dataset.challengeInfo?.dayIndex,
+              dayIndex: newGameState.dataset.challengeInfo?.statsDay,
               guessCount: newGameState.guesses.length,
               isWon: newGameState.isWon,
               durationMs: Date.now() - newGameState.startTime
@@ -523,7 +525,7 @@ function DailyGame() {
       dayDate: isPastDay ? pastDate : null,
       mode: hardMode ? 'hard' : 'normal',
     }
-    trackEvent('share_click', gameState.dataset.challengeInfo?.dayIndex)
+    trackEvent('share_click', gameState.dataset.challengeInfo?.statsDay)
 
     // Everything below stays inside the click's user-activation window. The earlier version
     // awaited a 9:16 globe capture first, which bought about five seconds of silence and
@@ -548,7 +550,7 @@ function DailyGame() {
     const params = new URLSearchParams()
     if (gameState.isWon) params.set('score', String(gameState.guesses.length))
     if (hardMode) params.set('mode', 'hard')
-    trackEvent('challenge_click', gameState.dataset.challengeInfo?.dayIndex)
+    trackEvent('challenge_click', gameState.dataset.challengeInfo?.statsDay)
     const qs = params.toString()
     const url = `${SITE_URL}/challenge/${todayDate}${qs ? '?' + qs : ''}`
     const ratingSize = guessBudgetFor(hardMode ? 4 : 10)

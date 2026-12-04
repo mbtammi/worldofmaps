@@ -4,7 +4,7 @@
 //   - If any Redis credentials are configured, writes to Redis. api/_redisClient.js decides
 //     whether that is the REST API or a rediss:// socket; this handler does not care.
 //   - Otherwise uses an in-memory buffer (non-persistent; fine for local dev / preview deployments).
-// Data stored (per dayIndex hash): plays, wins, g_<n> counts, firstTry, durationTotal, datasetId, updatedAt.
+// Data stored (per absolute-day hash; see dailyChallenge.getAbsoluteDayIndex): plays, wins, g_<n> counts, firstTry, durationTotal, datasetId, updatedAt.
 // Privacy: no user identifiers stored; purely aggregated counters.
 // NOTE: Keep payload minimal to avoid accidental PII accumulation.
 
