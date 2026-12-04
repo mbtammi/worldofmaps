@@ -28,8 +28,21 @@ const EVENTS = [
   'start_return_recent', // last finished 1-2 days ago; the daily habit is intact
   'start_return_lapsed', // last finished 3+ days ago; won back
   'game_abandon', // left with a game in progress (beacon on page hide)
-  'share_click',
+  'share_click', // the result panel's own Share button
   'challenge_click',
+  // The share sheet behind "More Share Options", which reported nothing at all while
+  // share_click sat at zero for five days. Zero shares and shares we could not see looked
+  // identical. One share_to_<key> per target in ShareSheet's shareTargets: the name is built
+  // from that key, so a new target without a line here is rejected as unknown.
+  'share_sheet_open', // opened the sheet, the denominator for everything below
+  'share_sheet_system', // the OS share sheet
+  'share_sheet_copy', // copied the result text
+  'share_sheet_image', // saved the story image, so the destination is unknowable
+  'share_to_whatsapp',
+  'share_to_twitter',
+  'share_to_telegram',
+  'share_to_reddit',
+  'share_to_facebook',
   'hard_mode_on',
   'hard_mode_off',
   'archive_play',

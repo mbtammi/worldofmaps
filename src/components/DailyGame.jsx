@@ -522,23 +522,30 @@ function DailyGame() {
     }
   }
 
+  // What every share surface is handed. The inline button and the share sheet used to build
+  // this separately, field for field, which is how the sheet ended up with no statsDay to
+  // report against.
+  const buildShareResult = () => ({
+    isWon: gameState.isWon,
+    guesses: gameState.guesses,
+    guessCount: gameState.guesses.length,
+    datasetTitle: gameState.dataset.title,
+    dayIndex: gameState.dataset.challengeInfo?.dayIndex,
+    statsDay: gameState.dataset.challengeInfo?.statsDay,
+    challengeId: gameState.dataset.challengeInfo?.challengeId,
+    durationMs: Date.now() - gameState.startTime,
+    globalAvg: typeof globalAvg === 'number' ? globalAvg : null,
+    dayDate: isPastDay ? pastDate : null,
+    mode: hardMode ? 'hard' : 'normal',
+  })
+
   // Share result handler
   const handleShare = async () => {
     if (!gameState || !gameState.isComplete) return
-    const dataset = gameState.dataset
-    const result = {
-      isWon: gameState.isWon,
-      guesses: gameState.guesses,
-      guessCount: gameState.guesses.length,
-      datasetTitle: dataset.title,
-      dayIndex: dataset.challengeInfo?.dayIndex,
-      challengeId: dataset.challengeInfo?.challengeId,
-      durationMs: Date.now() - gameState.startTime,
-      globalAvg: typeof globalAvg === 'number' ? globalAvg : null,
-      dayDate: isPastDay ? pastDate : null,
-      mode: hardMode ? 'hard' : 'normal',
-    }
-    trackEvent('share_click', gameState.dataset.challengeInfo?.statsDay)
+    const result = buildShareResult()
+    // once per day, like the sheet's own events, so every share number counts players
+    // rather than clicks and the surfaces can be compared with each other.
+    trackEvent('share_click', gameState.dataset.challengeInfo?.statsDay, { once: true })
 
     // Everything below stays inside the click's user-activation window. The earlier version
     // awaited a 9:16 globe capture first, which bought about five seconds of silence and
@@ -563,7 +570,7 @@ function DailyGame() {
     const params = new URLSearchParams()
     if (gameState.isWon) params.set('score', String(gameState.guesses.length))
     if (hardMode) params.set('mode', 'hard')
-    trackEvent('challenge_click', gameState.dataset.challengeInfo?.statsDay)
+    trackEvent('challenge_click', gameState.dataset.challengeInfo?.statsDay, { once: true })
     const qs = params.toString()
     const url = `${SITE_URL}/challenge/${todayDate}${qs ? '?' + qs : ''}`
     const ratingSize = guessBudgetFor(hardMode ? 4 : 10)
@@ -1191,18 +1198,7 @@ function DailyGame() {
         <ShareSheet
           open={shareSheetOpen}
           onClose={()=> setShareSheetOpen(false)}
-          result={{
-            isWon: gameState.isWon,
-            guesses: gameState.guesses,
-            guessCount: gameState.guesses.length,
-            datasetTitle: gameState.dataset.title,
-            dayIndex: gameState.dataset.challengeInfo?.dayIndex,
-            challengeId: gameState.dataset.challengeInfo?.challengeId,
-            durationMs: Date.now() - gameState.startTime,
-            globalAvg: typeof globalAvg === 'number' ? globalAvg : null,
-            dayDate: isPastDay ? pastDate : null,
-            mode: hardMode ? 'hard' : 'normal',
-          }}
+          result={buildShareResult()}
         />
       </Suspense>
     )}

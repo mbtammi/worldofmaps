@@ -59,7 +59,21 @@ export default async function handler(req, res) {
         abandons: num(events.game_abandon),
         shares: num(events.share_click),
         challenges: num(events.challenge_click),
+        // The share sheet's own numbers. sheetOpens is the denominator: opens far above the
+        // sum of the rest means players go looking for a way to share and leave without one.
+        sheetOpens: num(events.share_sheet_open),
+        sheetSystem: num(events.share_sheet_system),
+        sheetCopy: num(events.share_sheet_copy),
+        sheetImage: num(events.share_sheet_image),
+        shareWhatsapp: num(events.share_to_whatsapp),
+        shareTwitter: num(events.share_to_twitter),
+        shareTelegram: num(events.share_to_telegram),
+        shareReddit: num(events.share_to_reddit),
+        shareFacebook: num(events.share_to_facebook),
         hardModeOn: num(events.hard_mode_on),
+        // Collected since hard mode shipped and never reported, so the on count alone looked
+        // like adoption when it is really toggles in one direction.
+        hardModeOff: num(events.hard_mode_off),
         archivePlays: num(events.archive_play),
         yearStarts: num(events.year_start),
         yearSubmits: num(events.year_submit),

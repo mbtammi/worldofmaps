@@ -2,6 +2,7 @@ import { useModalA11y } from '../data/useModalA11y'
 import Icon from './Icon'
 import { useEffect, useState } from 'react'
 import { generateShareText, createStoryShareImage, copyTextToClipboard, tryWebShare } from '../data/shareUtils'
+import { trackEvent } from '../data/events'
 
 // Simple share sheet with platform-specific links and system share if available
 export default function ShareSheet({ result, open, onClose }) {
@@ -10,8 +11,15 @@ export default function ShareSheet({ result, open, onClose }) {
   const [status, setStatus] = useState(null)
   const [supportsFileShare, setSupportsFileShare] = useState(false)
 
+  // Every share below reports the action the player chose, at the moment they choose it, not
+  // whether the destination app confirmed. A cancelled WhatsApp share still says WhatsApp is
+  // where this game's players reach for. Dedupe is per name and day, so these count players
+  // rather than clicks, matching share_click and challenge_click on the result panel.
+  const track = (name) => trackEvent(name, result?.statsDay, { once: true })
+
   useEffect(() => {
     if (!open) return
+    track('share_sheet_open')
     setStatus('preparing')
     setImageUrl(null)
     // Detect file share support quickly
@@ -45,6 +53,7 @@ export default function ShareSheet({ result, open, onClose }) {
 
   const handleSystemShare = async () => {
     if (!supportsFileShare) return
+    track('share_sheet_system')
     try {
       setStatus('sharing')
       if (imageUrl && navigator.canShare) {
@@ -70,12 +79,14 @@ export default function ShareSheet({ result, open, onClose }) {
   }
 
   const handleCopy = async () => {
+    track('share_sheet_copy')
     const ok = await copyTextToClipboard(text)
     setStatus(ok ? 'copied' : 'failed')
   }
 
   const handleSave = () => {
     if (!imageUrl) return
+    track('share_sheet_image')
     const a = document.createElement('a')
     a.href = imageUrl
     a.download = `worldofmaps-day${result.dayIndex||'x'}.png`
@@ -119,7 +130,14 @@ export default function ShareSheet({ result, open, onClose }) {
         </div>
         <div style={styles.linksRow}>
           {shareTargets.map(t => (
-            <a key={t.key} href={t.url} target="_blank" rel="noopener noreferrer" style={styles.linkBtn}>{t.label}</a>
+            <a
+              key={t.key}
+              href={t.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={styles.linkBtn}
+              onClick={()=> track(`share_to_${t.key}`)}
+            >{t.label}</a>
           ))}
         </div>
         <div style={styles.note}>
