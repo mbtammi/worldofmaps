@@ -36,7 +36,7 @@
   },
   {
     "id": "agriculture-value",
-    "title": "Agriculture Value",
+    "title": "Agriculture Value Added",
     "category": "Economy & Development",
     "count": 197,
     "year": 2024
@@ -61,6 +61,13 @@
     "category": "Expanded Indicators",
     "count": 192,
     "year": 2023
+  },
+  {
+    "id": "tariff-rate-applied-weighted",
+    "title": "Average Tariff Rate",
+    "category": "International Trade",
+    "count": 165,
+    "year": 2022
   },
   {
     "id": "birth-rate",
@@ -133,6 +140,13 @@
     "year": 2024
   },
   {
+    "id": "immunization-dpt",
+    "title": "DPT Immunisation",
+    "category": "Health & Wellbeing",
+    "count": 193,
+    "year": 2024
+  },
+  {
     "id": "education-expenditure",
     "title": "Education Expenditure",
     "category": "Education & Knowledge",
@@ -154,11 +168,11 @@
     "year": 2024
   },
   {
-    "id": "energy-imports",
-    "title": "Energy Imports",
-    "category": "Environment & Climate",
-    "count": 140,
-    "year": 2023
+    "id": "exports-percent-gdp",
+    "title": "Export Share of GDP",
+    "category": "International Trade",
+    "count": 182,
+    "year": 2024
   },
   {
     "id": "exports-goods-services",
@@ -168,29 +182,15 @@
     "year": 2025
   },
   {
-    "id": "exports-percent-gdp",
-    "title": "Exports Percent Gdp",
-    "category": "International Trade",
-    "count": 182,
-    "year": 2024
-  },
-  {
-    "id": "female-entrepreneurs-percent",
-    "title": "Female Entrepreneurs Percent",
-    "category": "Gender & Equality",
-    "count": 141,
-    "year": 2025
-  },
-  {
     "id": "female-labor-force-participation",
-    "title": "Female Labor Force Participation",
+    "title": "Female Labour Force Participation",
     "category": "Gender & Equality",
     "count": 187,
     "year": 2025
   },
   {
     "id": "labor-force-participation-female",
-    "title": "Female Labour Force Participation",
+    "title": "Female Labour Force Participation (Ages 15 to 64)",
     "category": "Expanded Indicators",
     "count": 187,
     "year": 2025
@@ -207,6 +207,13 @@
     "title": "Female Share of Population",
     "category": "Expanded Indicators",
     "count": 217,
+    "year": 2025
+  },
+  {
+    "id": "ratio-female-male-labor-participation",
+    "title": "Female to Male Labour Ratio",
+    "category": "Gender & Equality",
+    "count": 187,
     "year": 2025
   },
   {
@@ -231,10 +238,24 @@
     "year": 2023
   },
   {
+    "id": "female-entrepreneurs-percent",
+    "title": "Firms with Female Owners",
+    "category": "Gender & Equality",
+    "count": 141,
+    "year": 2025
+  },
+  {
     "id": "fixed-broadband",
-    "title": "Fixed Broadband",
+    "title": "Fixed Broadband Subscriptions",
     "category": "Technology & Innovation",
     "count": 207,
+    "year": 2024
+  },
+  {
+    "id": "telephone-lines",
+    "title": "Fixed Telephone Lines",
+    "category": "Technology & Innovation",
+    "count": 206,
     "year": 2024
   },
   {
@@ -246,7 +267,7 @@
   },
   {
     "id": "foreign-investment",
-    "title": "Foreign Investment",
+    "title": "Foreign Direct Investment",
     "category": "Economy & Development",
     "count": 196,
     "year": 2024
@@ -267,7 +288,7 @@
   },
   {
     "id": "gdp-growth",
-    "title": "Gdp Growth",
+    "title": "GDP Growth",
     "category": "Economy & Development",
     "count": 210,
     "year": 2024
@@ -280,22 +301,15 @@
     "year": 2024
   },
   {
-    "id": "gdp-total",
-    "title": "Gdp Total",
-    "category": "Economy & Development",
-    "count": 210,
-    "year": 2024
-  },
-  {
     "id": "gender-parity-index-education",
-    "title": "Gender Parity Index Education",
+    "title": "Gender Parity in Primary School",
     "category": "Gender & Equality",
     "count": 71,
     "year": 2022
   },
   {
     "id": "gni-per-capita",
-    "title": "Gni Per Capita",
+    "title": "GNI per Capita",
     "category": "Economy & Development",
     "count": 201,
     "year": 2024
@@ -344,7 +358,7 @@
   },
   {
     "id": "high-technology-exports",
-    "title": "High Technology Exports",
+    "title": "High-Technology Export Value",
     "category": "Innovation & Research",
     "count": 165,
     "year": 2024
@@ -371,17 +385,10 @@
     "year": 2025
   },
   {
-    "id": "immunization-dpt",
-    "title": "Immunization Dpt",
-    "category": "Health & Wellbeing",
-    "count": 193,
-    "year": 2024
-  },
-  {
-    "id": "immunization-measles",
-    "title": "Immunization Measles",
-    "category": "Health & Wellbeing",
-    "count": 193,
+    "id": "imports-percent-gdp",
+    "title": "Import Share of GDP",
+    "category": "International Trade",
+    "count": 182,
     "year": 2024
   },
   {
@@ -390,13 +397,6 @@
     "category": "Economy & Development",
     "count": 182,
     "year": 2025
-  },
-  {
-    "id": "imports-percent-gdp",
-    "title": "Imports Percent Gdp",
-    "category": "International Trade",
-    "count": 182,
-    "year": 2024
   },
   {
     "id": "industry-value-added-percent-gdp",
@@ -434,24 +434,10 @@
     "year": 2025
   },
   {
-    "id": "languages-count",
-    "title": "Languages Count",
-    "category": "Cultural & Structural Diversity",
-    "count": 249,
-    "year": 2025
-  },
-  {
     "id": "life-expectancy",
     "title": "Life Expectancy",
     "category": "Demographics & Society",
     "count": 217,
-    "year": 2024
-  },
-  {
-    "id": "literacy-rate-youth",
-    "title": "Literacy Rate Youth",
-    "category": "Demographics & Society",
-    "count": 91,
     "year": 2024
   },
   {
@@ -470,14 +456,14 @@
   },
   {
     "id": "male-labor-force-participation",
-    "title": "Male Labor Force Participation",
+    "title": "Male Labour Force Participation",
     "category": "Gender & Equality",
     "count": 187,
     "year": 2025
   },
   {
     "id": "labor-force-participation-male",
-    "title": "Male Labour Force Participation",
+    "title": "Male Labour Force Participation (Ages 15 to 64)",
     "category": "Expanded Indicators",
     "count": 187,
     "year": 2025
@@ -498,7 +484,7 @@
   },
   {
     "id": "manufacturing-value",
-    "title": "Manufacturing Value",
+    "title": "Manufacturing Value Added",
     "category": "Economy & Development",
     "count": 192,
     "year": 2024
@@ -518,8 +504,15 @@
     "year": 2023
   },
   {
+    "id": "immunization-measles",
+    "title": "Measles Immunisation",
+    "category": "Health & Wellbeing",
+    "count": 193,
+    "year": 2024
+  },
+  {
     "id": "merchandise-trade-percent-gdp",
-    "title": "Merchandise Trade Percent Gdp",
+    "title": "Merchandise Trade",
     "category": "International Trade",
     "count": 204,
     "year": 2024
@@ -539,43 +532,57 @@
     "year": 2024
   },
   {
+    "id": "energy-imports",
+    "title": "Net Energy Imports",
+    "category": "Environment & Climate",
+    "count": 140,
+    "year": 2023
+  },
+  {
+    "id": "languages-count",
+    "title": "Number of Languages",
+    "category": "Cultural & Structural Diversity",
+    "count": 249,
+    "year": 2025
+  },
+  {
+    "id": "timezones-count",
+    "title": "Number of Timezones",
+    "category": "Cultural & Structural Diversity",
+    "count": 250,
+    "year": 2025
+  },
+  {
     "id": "nurses-midwives",
-    "title": "Nurses Midwives",
+    "title": "Nurses and Midwives",
     "category": "Health & Wellbeing",
     "count": 161,
     "year": 2023
   },
   {
     "id": "patent-applications-nonresidents",
-    "title": "Patent Applications Nonresidents",
+    "title": "Patent Applications by Non-Residents",
     "category": "Innovation & Research",
     "count": 121,
     "year": 2021
   },
   {
     "id": "patent-applications-residents",
-    "title": "Patent Applications Residents",
+    "title": "Patent Applications by Residents",
     "category": "Innovation & Research",
     "count": 113,
     "year": 2021
   },
   {
     "id": "physicians-density",
-    "title": "Physicians Density",
+    "title": "Physicians",
     "category": "Health & Wellbeing",
     "count": 154,
     "year": 2023
   },
   {
-    "id": "population-ages-0-14",
-    "title": "Population Ages 0 14",
-    "category": "Demographics & Society",
-    "count": 217,
-    "year": 2024
-  },
-  {
     "id": "population-ages-65",
-    "title": "Population Ages 65",
+    "title": "Population Aged 65 and Over",
     "category": "Demographics & Society",
     "count": 217,
     "year": 2024
@@ -603,14 +610,14 @@
   },
   {
     "id": "population-largest-city",
-    "title": "Population Largest City",
+    "title": "Population of the Largest City",
     "category": "Urban Development",
     "count": 153,
     "year": 2025
   },
   {
-    "id": "population-total",
-    "title": "Population Total",
+    "id": "population-ages-0-14",
+    "title": "Population Under 15",
     "category": "Demographics & Society",
     "count": 217,
     "year": 2024
@@ -637,13 +644,6 @@
     "year": 2025
   },
   {
-    "id": "proportion-seats-held-women-parliament",
-    "title": "Proportion Seats Held Women Parliament",
-    "category": "Gender & Equality",
-    "count": 187,
-    "year": 2025
-  },
-  {
     "id": "terrestrial-protected-areas-percent-total",
     "title": "Protected Land Areas",
     "category": "Expanded Indicators",
@@ -656,13 +656,6 @@
     "category": "Infrastructure & Transport",
     "count": 65,
     "year": 2021
-  },
-  {
-    "id": "ratio-female-male-labor-participation",
-    "title": "Ratio Female Male Labor Participation",
-    "category": "Gender & Equality",
-    "count": 187,
-    "year": 2025
   },
   {
     "id": "remittance-inflows-percent-gdp",
@@ -687,14 +680,14 @@
   },
   {
     "id": "research-development-expenditure",
-    "title": "Research Development Expenditure",
+    "title": "Research and Development Spending",
     "category": "Innovation & Research",
     "count": 104,
     "year": 2024
   },
   {
     "id": "researchers-rd-per-million",
-    "title": "Researchers Rd Per Million",
+    "title": "Researchers per Million People",
     "category": "Innovation & Research",
     "count": 99,
     "year": 2024
@@ -715,7 +708,7 @@
   },
   {
     "id": "rural-population-percent",
-    "title": "Rural Population Percent",
+    "title": "Rural Population Share",
     "category": "Urban Development",
     "count": 205,
     "year": 2024
@@ -729,7 +722,7 @@
   },
   {
     "id": "scientific-technical-journal-articles",
-    "title": "Scientific Technical Journal Articles",
+    "title": "Scientific Publications",
     "category": "Innovation & Research",
     "count": 197,
     "year": 2022
@@ -743,7 +736,7 @@
   },
   {
     "id": "services-imports-percent-total",
-    "title": "Services Imports Percent Total",
+    "title": "Services Imports",
     "category": "International Trade",
     "count": 182,
     "year": 2024
@@ -763,13 +756,6 @@
     "year": 2021
   },
   {
-    "id": "tariff-rate-applied-weighted",
-    "title": "Tariff Rate Applied Weighted",
-    "category": "International Trade",
-    "count": 165,
-    "year": 2022
-  },
-  {
     "id": "tax-revenue",
     "title": "Tax Revenue",
     "category": "Economy & Development",
@@ -777,15 +763,8 @@
     "year": 2024
   },
   {
-    "id": "telephone-lines",
-    "title": "Telephone Lines",
-    "category": "Technology & Innovation",
-    "count": 206,
-    "year": 2024
-  },
-  {
     "id": "tertiary-enrollment",
-    "title": "Tertiary Enrollment",
+    "title": "Tertiary Enrolment",
     "category": "Education & Knowledge",
     "count": 150,
     "year": 2025
@@ -805,15 +784,22 @@
     "year": 2022
   },
   {
-    "id": "timezones-count",
-    "title": "Timezones Count",
-    "category": "Cultural & Structural Diversity",
-    "count": 250,
-    "year": 2025
+    "id": "gdp-total",
+    "title": "Total GDP",
+    "category": "Economy & Development",
+    "count": 210,
+    "year": 2024
+  },
+  {
+    "id": "population-total",
+    "title": "Total Population",
+    "category": "Demographics & Society",
+    "count": 217,
+    "year": 2024
   },
   {
     "id": "trade-goods-services-percent-gdp",
-    "title": "Trade Goods Services Percent Gdp",
+    "title": "Trade Share of GDP",
     "category": "International Trade",
     "count": 182,
     "year": 2024
@@ -855,14 +841,14 @@
   },
   {
     "id": "urban-population-living-slums",
-    "title": "Urban Population Living Slums",
+    "title": "Urban Population in Slums",
     "category": "Urban Development",
     "count": 164,
     "year": 2022
   },
   {
     "id": "urban-population-percent",
-    "title": "Urban Population Percent",
+    "title": "Urban Population Share",
     "category": "Urban Development",
     "count": 217,
     "year": 2024
@@ -872,6 +858,20 @@
     "title": "Water Access",
     "category": "Infrastructure & Transport",
     "count": 204,
+    "year": 2024
+  },
+  {
+    "id": "proportion-seats-held-women-parliament",
+    "title": "Women in Parliament",
+    "category": "Gender & Equality",
+    "count": 187,
+    "year": 2025
+  },
+  {
+    "id": "literacy-rate-youth",
+    "title": "Youth Literacy Rate",
+    "category": "Demographics & Society",
+    "count": 91,
     "year": 2024
   }
 ]

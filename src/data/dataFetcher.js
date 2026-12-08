@@ -2,6 +2,9 @@
 // Handles fetching data from external APIs and caching
 
 import { DATA_SOURCES, WORLD_BANK_INDICATORS, OWID_DATASETS } from './dataSources.js'
+import { titleFor, descFor } from './datasetMeta.js'
+import { VALID_DATASET_IDS } from './validDatasets.js'
+import { twinsOf } from './twinDatasets.js'
 import { getFunFact } from './funFacts.js'
 import { devLog, errorLog } from '../utils/logger.js'
 import populationDensityDataset from './populationDensity.js'
@@ -358,146 +361,27 @@ function seededRandom(seed) {
 
 // Generate dataset metadata
 export function generateDatasetMetadata(datasetId, data, source, dayIndex = null) {
-  const metadataTemplates = {
-    'population-density': {
-      title: 'Population Density',
-      description: 'Number of people per square kilometer by country',
-      correctAnswers: ['population density', 'pop density', 'people per km2', 'people per square kilometer']
-    },
-    'gdp-per-capita': {
-      title: 'GDP per Capita',
-      description: 'Gross Domestic Product per person in US dollars',
-      correctAnswers: ['gdp per capita', 'gdp per person', 'income per capita', 'economic output per person']
-    },
-    'life-expectancy': {
-      title: 'Life Expectancy',
-      description: 'Average number of years a person is expected to live',
-      correctAnswers: ['life expectancy', 'lifespan', 'longevity', 'average lifespan']
-    },
-    'land-area': {
-      title: 'Land Area',
-      description: 'Total land area in square kilometers by country',
-      correctAnswers: ['land area', 'area', 'surface area', 'territorial area']
-    },
-    'languages-count': {
-      title: 'Number of Languages',
-      description: 'Count of officially recognized languages per country',
-      correctAnswers: ['languages', 'number of languages', 'official languages', 'language count']
-    },
-    'timezones-count': {
-      title: 'Number of Timezones',
-      description: 'Count of time zones observed within each country',
-      correctAnswers: ['timezones', 'time zones', 'number of timezones', 'timezone count']
-    }
-    // Remaining dataset IDs auto-generate fun facts
+  const title = titleFor(datasetId)
+  // correctAnswers[0] is what gameManager matches a click against and what the result panel
+  // reveals, so it has to be the title itself. The id text stays as an alias: it is what the
+  // title used to be for most datasets, and dropping it would break any saved game mid-play.
+  const idText = datasetId.replace(/-/g, ' ')
+  const template = {
+    title,
+    description: descFor(datasetId),
+    correctAnswers: [...new Set([title, idText])],
   }
   
-  const template = metadataTemplates[datasetId] || {
-    title: datasetId.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-    description: `Data showing ${datasetId.replace(/-/g, ' ')} by country`,
-    correctAnswers: [datasetId.replace(/-/g, ' ')]
-  }
-  
-  // Expanded pool of possible options for better variety (50+ options)
-  const allPossibleOptions = [
-    'Coffee Consumption',
-    'Internet Usage', 
-    'GDP per Capita',
-    'Life Expectancy',
-    'CO₂ Emissions',
-    'Forest Coverage',
-    'Literacy Rate',
-    'Population Density',
-    'Renewable Energy',
-    'Unemployment Rate',
-    'Birth Rate',
-    'Education Spending',
-    'Healthcare Quality',
-    'Innovation Index',
-    'Press Freedom',
-    'Water Access',
-    'Electricity Usage',
-    'Tourism Revenue',
-    'Military Spending',
-    'Research Investment',
-    'Digital Connectivity',
-    'Urban Growth Rate',
-    'Agricultural Output',
-    'Trade Balance',
-    'Energy Efficiency',
-    'Air Quality Index',
-    'Public Transit Usage',
-    'Patent Applications',
-    'Food Security',
-    'Housing Affordability',
-    'Mobile Phone Penetration',
-    'Solar Energy Adoption',
-    'Obesity Rate',
-    'Diabetes Prevalence',
-    'Cancer Incidence',
-    'Road Safety',
-    'Broadband Speed',
-    'Government Transparency',
-    'Corruption Index',
-    'Gender Equality',
-    'Child Mortality',
-    'Maternal Health',
-    'Vaccination Coverage',
-    'Sanitation Access',
-    'Plastic Waste',
-    'Biodiversity Loss',
-    'Nuclear Energy Usage',
-    'Coal Consumption',
-    'Natural Gas Production',
-    'Wind Energy Capacity',
-    'Electric Vehicle Sales',
-    'Carbon Footprint',
-    'Deforestation Rate',
-    'Ocean Pollution',
-    'Recycling Rate',
-    'Organic Farming',
-    'Pesticide Usage',
-    'Water Pollution',
-    'Noise Pollution',
-    'Light Pollution',
-    'Wildlife Protection',
-    'National Parks Area',
-    'Endangered Species',
-    'Fishing Industry Size',
-    'Aquaculture Production',
-    'Meat Consumption',
-    'Vegetarian Population',
-    'Alcohol Consumption',
-    'Tobacco Use',
-    'Drug Addiction Rate',
-    'Mental Health Services',
-    'Suicide Rate',
-    'Crime Rate',
-    'Prison Population',
-    'Police Per Capita',
-    'Judicial Efficiency',
-    'Property Rights',
-    'Contract Enforcement',
-    'Business Startups',
-    'Bankruptcy Rate',
-    'Foreign Investment',
-    'Export Volume',
-    'Import Dependence',
-    'Currency Stability',
-    'Inflation Rate',
-    'Public Debt',
-    'Tax Revenue',
-    'Income Inequality',
-    'Wealth Distribution',
-    'Minimum Wage',
-    'Pension Coverage',
-    'Social Security',
-    'Poverty Rate',
-    'Homelessness Rate'
-  ]
-  
-  // Remove the correct answer from the pool to avoid duplicates
-  const optionsPool = allPossibleOptions.filter(opt => opt !== template.title)
+  // Wrong answers are other datasets the game actually serves, named by the same function as
+  // the right one. The previous pool was 94 hand-written labels, 82 of which named nothing in
+  // the rotation, so the answer was the only option that could not be eliminated on sight and
+  // usually the only one that read like a database column.
+  //
+  // Twins are dropped: a dataset painting the same map as today's answer would make the
+  // question have two defensible answers. See src/data/twinDatasets.js.
+  // twinsOf includes the dataset itself, so this drops the correct answer from the pool too.
+  const excluded = new Set(twinsOf(datasetId).map(titleFor))
+  const optionsPool = VALID_DATASET_IDS.map(titleFor).filter((t) => !excluded.has(t))
   
   // Use seeded random if dayIndex provided (for daily consistent options)
   // Otherwise use Math.random for truly random free play
