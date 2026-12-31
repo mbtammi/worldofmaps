@@ -124,6 +124,37 @@ export const ROUTE_META = {
   },
 }
 
+const ARCHIVE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// Head tags for a dated puzzle, /daily/<date> and /challenge/<date>.
+//
+// Both routes mount DailyGame, which used to hand <SEO> the homepage's entry. The effect that
+// writes the tags runs on every mount, so an archive page served with its own prerendered
+// title and canonical had both overwritten with the homepage's as soon as React hydrated, and
+// told a rendering crawler it was a duplicate of '/'. prerender.mjs built the same strings
+// separately, so the static HTML and the hydrated DOM disagreed about what the page was.
+//
+// A challenge link is the same puzzle as its daily page, reached with the inviter's score in
+// the query string, so it points its canonical at the daily URL rather than claiming to be a
+// page of its own.
+//
+// Returns null for anything that is not a real YYYY-MM-DD, so a hand-typed or malformed date
+// falls back to the homepage entry instead of advertising a page that shows nothing.
+export function dailyArchiveMeta(dateStr) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null
+  const [y, m, d] = dateStr.split('-').map((n) => parseInt(n, 10))
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null
+  const parsed = new Date(`${dateStr}T00:00:00Z`)
+  if (isNaN(parsed.getTime()) || parsed.getUTCDate() !== d || parsed.getUTCMonth() + 1 !== m) return null
+  const longDate = `${ARCHIVE_MONTHS[m - 1]} ${d}, ${y}`
+  return {
+    path: `/daily/${dateStr}`,
+    title: `Daily Map \u00b7 ${longDate} | World of Maps`,
+    description: `Replay the World of Maps daily map challenge from ${longDate}. Archive plays don't affect your daily streak \u2014 guess the global dataset behind the map.`,
+    keywords: ['daily map', 'archive challenge', 'world of maps', longDate.toLowerCase()],
+  }
+}
+
 // Routes that are static enough to prerender to crawler-visible HTML at build time.
 // The game routes ('/', '/play') stay client-rendered (they need the browser + live data).
 export const PRERENDER_ROUTES = ['/landing', '/about', '/how-to-play', '/for-teachers', '/atlas', '/blog', '/archive', '/year-mode']

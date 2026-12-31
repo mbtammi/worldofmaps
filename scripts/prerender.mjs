@@ -15,7 +15,7 @@ import {
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { render } from '../dist-ssr/entry-server.js'
-import { ROUTE_META, PRERENDER_ROUTES, SITE_URL } from '../src/seo/routeMeta.js'
+import { ROUTE_META, PRERENDER_ROUTES, SITE_URL, dailyArchiveMeta } from '../src/seo/routeMeta.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const distDir = join(__dirname, '..', 'dist')
@@ -189,11 +189,6 @@ console.log(`✓ ${blogCount} blog posts (${noindexBlog} noindex)`)
 // distinct page per date. The body is just the Suspense fallback (the actual game lazy-loads
 // on the client), which is fine for SEO since the head + visible date is the unique signal.
 const PAST_DAYS = 30
-const ARCHIVE_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const formatLongDate = (yyyyMmDd) => {
-  const parts = yyyyMmDd.split('-')
-  return `${ARCHIVE_MONTHS[parseInt(parts[1], 10) - 1]} ${parseInt(parts[2], 10)}, ${parts[0]}`
-}
 const dateForDaysAgo = (daysAgo) => {
   const d = new Date(Date.now() - daysAgo * 86400000)
   const y = d.getUTCFullYear()
@@ -208,13 +203,10 @@ for (let daysAgo = 1; daysAgo <= PAST_DAYS; daysAgo++) {
   const dateStr = dateForDaysAgo(daysAgo)
   archiveDates.push(dateStr)
   const route = `/daily/${dateStr}`
-  const longDate = formatLongDate(dateStr)
-  const meta = {
-    path: route,
-    title: `Daily Map · ${longDate} | World of Maps`,
-    description: `Replay the World of Maps daily map challenge from ${longDate}. Archive plays don't affect your daily streak — guess the global dataset behind the map.`,
-    keywords: ['daily map', 'archive challenge', 'world of maps', longDate.toLowerCase()],
-  }
+  // Same builder the hydrated page uses, so the static head and the DOM React leaves behind
+  // agree. They were two copies of these strings, and the copies drifted apart.
+  const meta = dailyArchiveMeta(dateStr)
+  if (!meta) throw new Error(`dailyArchiveMeta rejected a generated date: ${dateStr}`)
   writePage(route, meta)
   generated.push(route)
   pastCount++

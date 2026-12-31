@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom'
 import { SITE_URL } from '../seo/routeMeta'
 import GlobeView from './GlobeView'
@@ -17,7 +17,7 @@ import { haptic } from '../data/haptics'
 import { useModalA11y } from '../data/useModalA11y'
 import { trackEvent, trackAbandonOnExit } from '../data/events'
 import SEO from './SEO'
-import { ROUTE_META } from '../seo/routeMeta'
+import { ROUTE_META, dailyArchiveMeta } from '../seo/routeMeta'
 import './DailyGame.css'
 
 // Which funnel counter a visit reports itself as. Spelled out rather than built from the
@@ -51,6 +51,10 @@ function DailyGame() {
   const [searchParams] = useSearchParams()
   const isPastDay = Boolean(pastDate)
   const isChallenge = isPastDay && location.pathname.startsWith('/challenge/')
+  // Memoised because <SEO> keys its effect on these values and the builder returns a fresh
+  // object each call. The countdown re-renders this component every second, and without this
+  // the head tags would be rewritten on every one of those renders.
+  const seoMeta = useMemo(() => dailyArchiveMeta(pastDate) || ROUTE_META['/'], [pastDate])
   const inviterScore = (() => {
     const s = parseInt(searchParams.get('score') || '', 10)
     return Number.isFinite(s) && s > 0 ? s : null
@@ -761,7 +765,7 @@ function DailyGame() {
 
   return (
     <>
-    <SEO {...ROUTE_META['/']} />
+    <SEO {...seoMeta} />
     <div className="daily-game">
       <HiddenHeading />
       <KeywordSupport />
