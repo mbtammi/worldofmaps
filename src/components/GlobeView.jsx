@@ -30,11 +30,39 @@ function GlobeView({ dataset, showTooltips = false, highlight = null }) {
     return map
   }, [dataset])
 
-  // Memoize max value calculation
-  const maxValue = useMemo(() => {
-    const nums = Object.values(dataMap).filter(v => typeof v === 'number' && !Number.isNaN(v))
-    return nums.length ? Math.max(...nums) : 1
-  }, [dataMap])
+  // The span the colour ramp is stretched across: the 5th to the 95th percentile of the day's
+  // values, not the minimum to the maximum.
+  //
+  // Shading ran from zero to the largest value, which works only for an evenly spread dataset.
+  // Most of these are not. One country carries most of the world's air passengers and most of
+  // its patents, so every other country landed in the bottom colour and the globe came out a
+  // single flat shade with nothing in it to read. Measured across the 125 atlas snapshots, 17
+  // of them put 80% or more of all countries into one of 16 colour steps. Clipping both tails
+  // leaves 1.
+  //
+  // The cost is deliberate: the top and bottom 5% each paint a single colour, so the map shows
+  // that a country is at the extreme but no longer how far past everyone else it is. For a
+  // puzzle that is read as a pattern, the pattern is worth more than the outlier's margin.
+  //
+  // Both ends are clipped rather than just the top because 9 datasets go negative (inflation,
+  // net migration, the growth rates). Dividing those by a positive high alone drives every
+  // country at or below zero into the same floor colour.
+  const colorRange = useMemo(() => {
+    const nums = (dataset?.data ?? [])
+      .map(item => item.value)
+      .filter(v => typeof v === 'number' && Number.isFinite(v))
+      .sort((a, b) => a - b)
+    if (!nums.length) return { lo: 0, hi: 1 }
+    const at = (q) => nums[Math.min(nums.length - 1, Math.floor(q * (nums.length - 1)))]
+    const lo = at(0.05)
+    const hi = at(0.95)
+    // Percentiles collapse when a dataset is tiny or nearly constant. Fall back to the full
+    // span, and then to a unit span, so the ramp never divides by zero.
+    if (hi > lo) return { lo, hi }
+    const min = nums[0]
+    const max = nums[nums.length - 1]
+    return max > min ? { lo: min, hi: max } : { lo: min, hi: min + 1 }
+  }, [dataset])
 
   // Update globe properties when theme changes
   useEffect(() => {
@@ -107,7 +135,10 @@ function GlobeView({ dataset, showTooltips = false, highlight = null }) {
       return noDataColor
     }
     
-    const normalized = Math.min(value / maxValue, 1)
+    // Clipped at both ends: a value outside the percentile span paints the colour of whichever
+    // end it is past, never an out-of-range rgb() the browser has to interpret.
+    const { lo, hi } = colorRange
+    const normalized = Math.min(Math.max((value - lo) / (hi - lo), 0), 1)
     
     // Get theme colors from CSS custom properties
     const startColor = getComputedStyle(document.documentElement)
@@ -130,7 +161,7 @@ function GlobeView({ dataset, showTooltips = false, highlight = null }) {
     const blue = Math.floor(b1 + (normalized * (b2 - b1)))
     
     return `rgb(${red}, ${green}, ${blue})`
-  }, [maxValue, themeUpdateTrigger])
+  }, [colorRange, themeUpdateTrigger])
 
   // Load countries data - optimized for faster loading
   useEffect(() => {

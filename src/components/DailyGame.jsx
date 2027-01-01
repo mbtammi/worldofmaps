@@ -993,9 +993,12 @@ function DailyGame() {
           </div>
         )}
         <div className="legend-gradient"></div>
+        {/* "Low" and "High", not "Min" and "Max": the ramp ends at the 5th and 95th
+            percentiles, so the darkest and lightest countries are not the extremes of the
+            data. See colorRange in GlobeView. */}
         <div className="legend-labels">
-          <span>Min</span>
-          <span>Max</span>
+          <span>Low</span>
+          <span>High</span>
         </div>
   <div style={{marginTop:4,fontSize:'0.65em',textAlign:'center',opacity:0.85}}>Gray = No data</div>
         {yesterdayInfo && !isPastDay && (
